@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-30T04:28:04Z",
+ "generated_at": "2026-11-30T04:37:14Z",
  "owner": "drsamonline",
  "count": 153,
  "kits": 28,
@@ -66,7 +66,7 @@
    "archived": false,
    "topics": [],
    "hasPages": false,
-   "landing": "",
+   "landing": "https://drsamonline.github.io/abhilekh/",
    "source": "https://github.com/drsamonline/abhilekh",
    "releases": "https://github.com/drsamonline/abhilekh/releases",
    "shot": "assets/shots/abhilekh.webp"
@@ -2201,7 +2201,7 @@
     "storage"
    ],
    "hasPages": false,
-   "landing": "",
+   "landing": "https://drsamonline.github.io/corpus-extendum-vault-01/",
    "source": "https://github.com/drsamonline/corpus-extendum-vault-01",
    "releases": "https://github.com/drsamonline/corpus-extendum-vault-01/releases",
    "shot": "assets/shots/corpus-extendum-vault-01.webp"
@@ -2280,7 +2280,7 @@
    "archived": false,
    "topics": [],
    "hasPages": false,
-   "landing": "",
+   "landing": "https://drsamonline.github.io/DayDoc/",
    "source": "https://github.com/drsamonline/DayDoc",
    "releases": "https://github.com/drsamonline/DayDoc/releases",
    "shot": "assets/shots/DayDoc.webp"
@@ -3048,7 +3048,7 @@
    "archived": false,
    "topics": [],
    "hasPages": false,
-   "landing": "",
+   "landing": "https://drsamonline.github.io/lm-kit/",
    "source": "https://github.com/drsamonline/lm-kit",
    "releases": "https://github.com/drsamonline/lm-kit/releases",
    "shot": "assets/shots/lm-kit.webp"
@@ -3400,7 +3400,7 @@
     "suno"
    ],
    "hasPages": false,
-   "landing": "",
+   "landing": "https://drsamonline.github.io/music/",
    "source": "https://github.com/drsamonline/music",
    "releases": "https://github.com/drsamonline/music/releases",
    "shot": "assets/shots/music.webp"
@@ -3707,7 +3707,7 @@
     "text-browser"
    ],
    "hasPages": false,
-   "landing": "",
+   "landing": "https://drsamonline.github.io/nodus/",
    "source": "https://github.com/drsamonline/nodus",
    "releases": "https://github.com/drsamonline/nodus/releases",
    "shot": "assets/shots/nodus.webp"
@@ -4387,7 +4387,7 @@
    "tag": "",
    "lang": "JavaScript",
    "stars": 1,
-   "pushed": "2026-11-30T04:24:51Z",
+   "pushed": "2026-11-30T04:33:45Z",
    "archived": false,
    "topics": [
     "browser",
@@ -4430,7 +4430,7 @@
     "no-javascript"
    ],
    "hasPages": false,
-   "landing": "",
+   "landing": "https://drsamonline.github.io/sorex/",
    "source": "https://github.com/drsamonline/sorex",
    "releases": "https://github.com/drsamonline/sorex/releases",
    "shot": "assets/shots/sorex.webp"
@@ -4453,7 +4453,7 @@
    "archived": false,
    "topics": [],
    "hasPages": false,
-   "landing": "",
+   "landing": "https://drsamonline.github.io/Sorta/",
    "source": "https://github.com/drsamonline/Sorta",
    "releases": "https://github.com/drsamonline/Sorta/releases",
    "shot": "assets/shots/Sorta.webp"
@@ -4529,7 +4529,7 @@
    "tag": "",
    "lang": "JavaScript",
    "stars": 1,
-   "pushed": "2026-11-30T04:25:47Z",
+   "pushed": "2026-11-30T04:34:42Z",
    "archived": false,
    "topics": [
     "decision-making",
@@ -4938,7 +4938,7 @@
     "text-browser"
    ],
    "hasPages": false,
-   "landing": "",
+   "landing": "https://drsamonline.github.io/volumen/",
    "source": "https://github.com/drsamonline/volumen",
    "releases": "https://github.com/drsamonline/volumen/releases",
    "shot": "assets/shots/volumen.webp"

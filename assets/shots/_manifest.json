@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-30T04:28:05Z",
+ "generated_at": "2026-11-30T04:37:40Z",
  "shots": {
   "Aethelgard-Engine": {
    "bytes": 20228,
@@ -44,12 +44,11 @@
    "status": "ok"
   },
   "DayDoc": {
-   "bytes": 3460,
-   "captured": null,
-   "reason": "Error",
-   "source": "",
+   "bytes": 9022,
+   "captured": "2026-11-30T04:37:22Z",
+   "source": "https://drsamonline.github.io/DayDoc/",
    "source_pushed": "2026-11-21T10:13:07Z",
-   "status": "placeholder"
+   "status": "ok"
   },
   "HCS": {
    "bytes": 9798,
@@ -150,12 +149,11 @@
    "status": "ok"
   },
   "Sorta": {
-   "bytes": 3296,
-   "captured": null,
-   "reason": "Error",
-   "source": "",
+   "bytes": 12190,
+   "captured": "2026-11-30T04:37:35Z",
+   "source": "https://drsamonline.github.io/Sorta/",
    "source_pushed": "2026-11-21T03:19:59Z",
-   "status": "placeholder"
+   "status": "ok"
   },
   "TOOLWORKS": {
    "bytes": 11546,
@@ -173,9 +171,9 @@
   },
   "TaskMeet": {
    "bytes": 18020,
-   "captured": "2026-11-30T04:26:26Z",
+   "captured": "2026-11-30T04:37:37Z",
    "source": "https://drsamonline.github.io/TaskMeet/",
-   "source_pushed": "2026-11-30T04:25:47Z",
+   "source_pushed": "2026-11-30T04:34:42Z",
    "status": "ok"
   },
   "The_Browser": {
@@ -207,12 +205,11 @@
    "status": "ok"
   },
   "abhilekh": {
-   "bytes": 3610,
-   "captured": null,
-   "reason": "Error",
-   "source": "",
+   "bytes": 12776,
+   "captured": "2026-11-30T04:37:17Z",
+   "source": "https://drsamonline.github.io/abhilekh/",
    "source_pushed": "2026-11-28T19:44:17Z",
-   "status": "placeholder"
+   "status": "ok"
   },
   "accent-oracle": {
    "bytes": 14974,
@@ -755,12 +752,11 @@
    "status": "ok"
   },
   "corpus-extendum-vault-01": {
-   "bytes": 5274,
-   "captured": null,
-   "reason": "Error",
-   "source": "",
+   "bytes": 10642,
+   "captured": "2026-11-30T04:37:19Z",
+   "source": "https://drsamonline.github.io/corpus-extendum-vault-01/",
    "source_pushed": "2026-11-16T18:01:23Z",
-   "status": "placeholder"
+   "status": "ok"
   },
   "crypto-kit": {
    "bytes": 6980,
@@ -924,12 +920,11 @@
    "status": "ok"
   },
   "lm-kit": {
-   "bytes": 2652,
-   "captured": null,
-   "reason": "Error",
-   "source": "",
+   "bytes": 13180,
+   "captured": "2026-11-30T04:37:24Z",
+   "source": "https://drsamonline.github.io/lm-kit/",
    "source_pushed": "2026-11-22T16:33:52Z",
-   "status": "placeholder"
+   "status": "ok"
   },
   "lockhtml": {
    "bytes": 16354,
@@ -988,12 +983,11 @@
    "status": "ok"
   },
   "music": {
-   "bytes": 3192,
-   "captured": null,
-   "reason": "Error",
-   "source": "",
+   "bytes": 20242,
+   "captured": "2026-11-30T04:37:26Z",
+   "source": "https://drsamonline.github.io/music/",
    "source_pushed": "2026-11-18T08:39:47Z",
-   "status": "placeholder"
+   "status": "ok"
   },
   "musicgen": {
    "bytes": 13418,
@@ -1038,12 +1032,11 @@
    "status": "ok"
   },
   "nodus": {
-   "bytes": 3074,
-   "captured": null,
-   "reason": "Error",
-   "source": "",
+   "bytes": 11876,
+   "captured": "2026-11-30T04:37:28Z",
+   "source": "https://drsamonline.github.io/nodus/",
    "source_pushed": "2026-11-17T06:55:08Z",
-   "status": "placeholder"
+   "status": "ok"
   },
   "offline-pdf-toolkit": {
    "bytes": 16342,
@@ -1194,18 +1187,17 @@
   },
   "smlz": {
    "bytes": 12672,
-   "captured": "2026-11-30T04:26:23Z",
+   "captured": "2026-11-30T04:37:31Z",
    "source": "https://drsamonline.github.io/smlz/",
-   "source_pushed": "2026-11-30T04:24:51Z",
+   "source_pushed": "2026-11-30T04:33:45Z",
    "status": "ok"
   },
   "sorex": {
-   "bytes": 3434,
-   "captured": null,
-   "reason": "Error",
-   "source": "",
+   "bytes": 11504,
+   "captured": "2026-11-30T04:37:33Z",
+   "source": "https://drsamonline.github.io/sorex/",
    "source_pushed": "2026-11-17T06:55:03Z",
-   "status": "placeholder"
+   "status": "ok"
   },
   "srs-kit": {
    "bytes": 5678,
@@ -1271,12 +1263,11 @@
    "status": "ok"
   },
   "volumen": {
-   "bytes": 3450,
-   "captured": null,
-   "reason": "Error",
-   "source": "",
+   "bytes": 10762,
+   "captured": "2026-11-30T04:37:40Z",
+   "source": "https://drsamonline.github.io/volumen/",
    "source_pushed": "2026-11-23T04:46:53Z",
-   "status": "placeholder"
+   "status": "ok"
   },
   "web-kit": {
    "bytes": 5522,
