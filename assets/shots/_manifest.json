@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-29T12:33:57Z",
+ "generated_at": "2026-11-30T04:26:26Z",
  "shots": {
   "Aethelgard-Engine": {
    "bytes": 20228,
@@ -17,9 +17,9 @@
   },
   "All4ONE": {
    "bytes": 14510,
-   "captured": "2026-11-29T12:28:39Z",
+   "captured": "2026-11-30T04:26:04Z",
    "source": "https://drsamonline.github.io/All4ONE/",
-   "source_pushed": "2026-11-29T00:37:14Z",
+   "source_pushed": "2026-11-30T00:44:20Z",
    "status": "ok"
   },
   "BLINKTRANSFER": {
@@ -74,9 +74,9 @@
   },
   "INDIA": {
    "bytes": 19134,
-   "captured": "2026-11-29T12:31:44Z",
+   "captured": "2026-11-30T04:26:12Z",
    "source": "https://drsamonline.github.io/INDIA/",
-   "source_pushed": "2026-11-28T20:03:20Z",
+   "source_pushed": "2026-11-30T04:07:43Z",
    "status": "ok"
   },
   "KILN": {
@@ -116,9 +116,9 @@
   },
   "NEO": {
    "bytes": 20242,
-   "captured": "2026-11-29T12:32:24Z",
+   "captured": "2026-11-30T04:26:15Z",
    "source": "https://drsamonline.github.io/NEO/",
-   "source_pushed": "2026-11-28T20:15:54Z",
+   "source_pushed": "2026-11-30T04:07:51Z",
    "status": "ok"
   },
   "NIDHI": {
@@ -144,9 +144,9 @@
   },
   "SmartNotes": {
    "bytes": 15270,
-   "captured": "2026-11-27T13:04:40Z",
+   "captured": "2026-11-30T04:26:21Z",
    "source": "https://drsamonline.github.io/SmartNotes/",
-   "source_pushed": "2026-11-27T06:59:10Z",
+   "source_pushed": "2026-11-29T12:52:37Z",
    "status": "ok"
   },
   "Sorta": {
@@ -172,10 +172,10 @@
    "status": "ok"
   },
   "TaskMeet": {
-   "bytes": 3102,
-   "captured": "2026-11-29T12:33:25Z",
+   "bytes": 18020,
+   "captured": "2026-11-30T04:26:26Z",
    "source": "https://drsamonline.github.io/TaskMeet/",
-   "source_pushed": "2026-11-29T09:29:24Z",
+   "source_pushed": "2026-11-30T04:25:47Z",
    "status": "ok"
   },
   "The_Browser": {
@@ -201,9 +201,9 @@
   },
   "a2z": {
    "bytes": 19450,
-   "captured": "2026-11-29T12:28:30Z",
+   "captured": "2026-11-30T04:26:01Z",
    "source": "https://drsamonline.github.io/a2z/",
-   "source_pushed": "2026-11-29T08:54:11Z",
+   "source_pushed": "2026-11-30T04:23:53Z",
    "status": "ok"
   },
   "abhilekh": {
@@ -636,9 +636,9 @@
   },
   "audit": {
    "bytes": 9322,
-   "captured": "2026-11-29T12:30:38Z",
+   "captured": "2026-11-30T04:26:06Z",
    "source": "https://drsamonline.github.io/audit/",
-   "source_pushed": "2026-11-29T04:46:22Z",
+   "source_pushed": "2026-11-30T04:03:59Z",
    "status": "ok"
   },
   "backup": {
@@ -770,10 +770,10 @@
    "status": "ok"
   },
   "dance-fight": {
-   "bytes": 13252,
-   "captured": "2026-11-29T12:31:14Z",
+   "bytes": 13248,
+   "captured": "2026-11-30T04:26:09Z",
    "source": "https://drsamonline.github.io/dance-fight/",
-   "source_pushed": "2026-11-28T13:37:25Z",
+   "source_pushed": "2026-11-29T13:18:32Z",
    "status": "ok"
   },
   "dashboard": {
@@ -1131,9 +1131,9 @@
   },
   "retro-strike": {
    "bytes": 18206,
-   "captured": "2026-11-29T12:33:05Z",
+   "captured": "2026-11-30T04:26:18Z",
    "source": "https://drsamonline.github.io/retro-strike/",
-   "source_pushed": "2026-11-28T14:36:27Z",
+   "source_pushed": "2026-11-29T18:39:40Z",
    "status": "ok"
   },
   "saga-vn-engine": {
@@ -1194,9 +1194,9 @@
   },
   "smlz": {
    "bytes": 12672,
-   "captured": "2026-11-29T12:33:21Z",
+   "captured": "2026-11-30T04:26:23Z",
    "source": "https://drsamonline.github.io/smlz/",
-   "source_pushed": "2026-11-29T09:07:08Z",
+   "source_pushed": "2026-11-30T04:24:51Z",
    "status": "ok"
   },
   "sorex": {
