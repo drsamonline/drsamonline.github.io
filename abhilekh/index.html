@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abhilekh — accreditation documents for Indian hospitals</title>
+<meta name="description" content="Offline, print-ready accreditation documents. NCH MES today; NABH 6th Edition, SHCO and AYUSH next. No server, no account, nothing leaves your device.">
+<style>
+  :root{--ink:#12232b;--muted:#5d737a;--line:#dbe4e6;--accent:#0f6e6e;--bg:#f7f9f9}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  .wrap{max-width:820px;margin:0 auto;padding:56px 20px 80px}
+  h1{font-size:2.4rem;line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
+  h2{font-size:1.15rem;margin:36px 0 10px;letter-spacing:-.01em}
+  p{color:#31474f;margin:0 0 14px}
+  .lede{font-size:1.15rem;color:#3d5760}
+  .btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:13px 22px;border-radius:10px;font-weight:650;margin:8px 8px 8px 0}
+  .btn.alt{background:#fff;color:var(--accent);border:1px solid var(--line)}
+  ul{padding-left:20px;color:#31474f}
+  li{margin-bottom:7px}
+  .status{display:inline-block;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:#eaf5ee;color:#1f6b45;padding:4px 9px;border-radius:999px;margin-bottom:18px}
+  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:18px 0}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card h3{margin:0 0 6px;font-size:1rem}
+  .card p{font-size:.9rem;margin:0;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:.9rem;margin:12px 0}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .honest{background:#fffaf4;border:1px solid #e7c7a8;border-radius:12px;padding:16px;margin:22px 0}
+  footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+  code{background:#eef3f4;padding:1px 5px;border-radius:4px;font-size:.88em}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <span class="status">v0.6 · 182 templates, all six standards</span>
+  <h1>Accreditation documents, written once and reused.</h1>
+  <p class="lede">Abhilekh builds the paperwork an Indian hospital needs for assessment — policies, SOPs, registers, committee files, clinical formats — filled from one set of master settings, then printed to true A4.</p>
+
+  <a class="btn" href="play/">Open the app</a>
+  <a class="btn alt" href="https://github.com/drsamonline/abhilekh">Source</a>
+
+  <div class="grid">
+    <div class="card"><h3>Fill it once</h3><p>Hospital name, the people who sign, departments, committees, licences. Every document arrives pre-filled, signature block included.</p></div>
+    <div class="card"><h3>Edit, then finalise</h3><p>A block editor with merge fields and a gate that refuses to export a document still carrying exemplar text.</p></div>
+    <div class="card"><h3>Print properly</h3><p>True A4 with running header, footer, page X of Y and a seal block that never splits across pages.</p></div>
+    <div class="card"><h3>Stays on your device</h3><p>No server, no account, no telemetry. Works with the network off. Export a backup file to move machines.</p></div>
+  </div>
+
+  <h2>What is built</h2>
+  <table>
+    <tr><th>Standard</th><th>Status</th></tr>
+    <tr><td>NCH MES — homoeopathic colleges and attached hospitals</td><td>26 templates</td></tr>
+    <tr><td>NABH 6th Edition (hospitals)</td><td>50 templates</td></tr>
+    <tr><td>NABH SHCO 3rd Edition</td><td>29 templates</td></tr>
+    <tr><td>NABH AYUSH 1st Edition, effective 1 Aug 2026</td><td>41 templates</td></tr>
+    <tr><td>NABH Entry Level 2nd Edition, effective 1 Jan 2026</td><td>19 templates</td></tr>
+    <tr><td>NABH AYUSH Entry Level 1st Edition</td><td>17 templates</td></tr>
+  </table>
+
+  <h2>The Homoeopathy pack</h2>
+  <ul>
+    <li>Governance: quality manual, quality policy, committee file, document control SOP, incident form, CAPA, internal audit</li>
+    <li>Clinical: classical OPD case record, follow-up with direction of cure, discharge summary, consent, LAMA, referral, adverse reaction report</li>
+    <li>Pharmacy: potency tracking, mother tincture register, dispensing log, expiry and destruction</li>
+    <li>Nursing: assessment and care plan, vital signs chart, medication administration record</li>
+    <li>Teaching: faculty file, staff list against the MES requirement with the relaxation order recorded</li>
+    <li>Statutory and audit: licence register with expiry alerts, pharmacy and ward audit checklists</li>
+  </ul>
+
+  <div class="honest">
+    <strong>What this is not.</strong>
+    <p style="margin:8px 0 0">It is not a substitute for the published standards, and it does not reproduce them. Requirement summaries are written in our own words; buy or download the regulation for the notified text. Access control is enforced by the interface, not the machine. The audit log is tamper-evident, not tamper-proof. There is no email, no eSign and no Aadhaar.</p>
+  </div>
+
+  <h2>Run it locally</h2>
+  <p>Open <code>docs/play/index.html</code> directly, or serve the folder: <code>python3 -m http.server 8000</code>. Install it from the browser menu to use it offline.</p>
+
+  <footer>
+    PolyForm Noncommercial 1.0.0 · © 2026 Dr Sohil Momin · Built to the drsamonline house rules: offline-first, single file, tests that can fail.
+  </footer>
+</div>
+</body>
+</html>

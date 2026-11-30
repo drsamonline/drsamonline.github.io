@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sorta — the file lands where you can predict</title>
+<meta name="description" content="Ultra-light, offline-first semantic document sorter. Drop a file on it and it lands in a folder you can predict, with a log entry that explains why. One 1.2 MB binary, no service, no cloud.">
+<link rel="canonical" href="https://drsamonline.github.io/Sorta/">
+<meta name="theme-color" content="#fcfcfb">
+<meta name="author" content="Dr. Sohil Momin">
+<style>
+  :root{
+    --bg:#fcfcfb;--ink:#101010;--dim:#6b6b6b;--hair:#e3e3e0;--blue:#1f4fff;--blue-soft:#eef1ff;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 var(--sans);
+       -webkit-font-smoothing:antialiased}
+  .wrap{max-width:860px;margin:0 auto;padding:0 24px 96px}
+  a{color:var(--blue);text-decoration:none;border-bottom:1px solid rgba(31,79,255,.3)}
+  a:hover{border-bottom-color:var(--blue)}
+  a:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+  .top{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:24px 0;
+       font-size:12px;letter-spacing:.06em;color:var(--dim);border-bottom:1px solid var(--hair)}
+  .top a{border:0;color:var(--dim)}.top a:hover{color:var(--blue)}
+  h1{margin:56px 0 0;font-size:clamp(36px,7.4vw,64px);line-height:1.02;letter-spacing:-.035em;font-weight:650}
+  h1 mark{background:none;color:var(--blue)}
+  .lede{font-size:19px;line-height:1.6;color:#2a2a2a;margin:18px 0 0;max-width:36em}
+  .meta{font-size:13px;color:var(--dim);margin:16px 0 0;font-family:var(--mono)}
+  h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);font-weight:600;
+     margin:64px 0 18px;padding-bottom:10px;border-bottom:1px solid var(--hair)}
+  /* numbers */
+  .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--hair);
+        border:1px solid var(--hair);margin:0}
+  .nums div{background:var(--bg);padding:18px 16px}
+  .nums b{display:block;font-size:clamp(22px,4vw,30px);letter-spacing:-.03em;font-weight:650;line-height:1.1}
+  .nums span{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-top:8px}
+  /* flow */
+  .flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:center;gap:10px;margin:0}
+  .flow .n{border:1px solid var(--hair);border-radius:4px;padding:14px 10px;text-align:center;font-size:13px;background:#fff}
+  .flow .n b{display:block;font-family:var(--mono);font-size:11px;color:var(--dim);font-weight:400;margin-bottom:6px;letter-spacing:.08em}
+  .flow .a{color:var(--blue);font-size:15px;text-align:center}
+  .flow .n.out{border-color:var(--blue);background:var(--blue-soft)}
+  /* log */
+  pre{margin:0;background:#0e0e0e;color:#e8e8e8;border-radius:6px;padding:18px 20px;overflow-x:auto;
+      font:12.5px/1.85 var(--mono)}
+  pre .k{color:#8ea3ff}pre .g{color:#79d18a}pre .d{color:#8b8b8b}
+  /* honest list */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:26px 34px;margin:0}
+  .cols h3{margin:0 0 8px;font-size:14px;letter-spacing:.01em}
+  .cols ul{margin:0;padding-left:17px;color:#3a3a3a;font-size:14.5px;line-height:1.95}
+  .cols ul li::marker{color:var(--blue)}
+  .callout{border:1px solid var(--hair);border-left:3px solid var(--blue);background:#fff;
+           padding:16px 20px;font-size:14.5px;color:#3a3a3a;margin:26px 0 0;border-radius:0 4px 4px 0}
+  footer{margin-top:70px;border-top:1px solid var(--hair);padding-top:18px;
+         display:flex;gap:22px;flex-wrap:wrap;justify-content:space-between;font-size:12.5px;color:var(--dim)}
+  @media (max-width:700px){
+    .nums{grid-template-columns:1fr 1fr}
+    .flow{grid-template-columns:1fr;gap:6px}
+    .flow .a{transform:rotate(90deg)}
+    .cols{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <a href="https://drsamonline.github.io/">← all projects</a>
+    <span>Rust · Windows &amp; Linux · MIT · v0.2.1</span>
+  </div>
+
+  <h1>The file lands where you can <mark>predict</mark>.</h1>
+  <p class="lede">Ultra-light, offline-first semantic document sorter. Drop a file on it — or point it at a folder — and it lands in a folder you can predict, with a log entry that explains why.</p>
+  <p class="meta">one binary · no service · no telemetry · no cloud</p>
+
+  <h2>Measured, not promised</h2>
+  <div class="nums">
+    <div><b>1.2 MB</b><span>release binary, Linux</span></div>
+    <div><b>915 KB</b><span>release binary, Windows</span></div>
+    <div><b>&lt;300 ms</b><span>cold start target</span></div>
+    <div><b>97</b><span>tests, green on both</span></div>
+  </div>
+
+  <h2>What happens to a file</h2>
+  <div class="flow">
+    <div class="n"><b>01 DROP</b>one file, or a folder</div>
+    <div class="a" aria-hidden="true">→</div>
+    <div class="n"><b>02 DETECT</b>magic bytes, then extension, then an 8 KB UTF-8 sniff</div>
+    <div class="a" aria-hidden="true">→</div>
+    <div class="n"><b>03 DECIDE</b>format → keyword → confidence gate → quarantine</div>
+    <div class="a" aria-hidden="true">→</div>
+    <div class="n out"><b>04 LAND</b>one predictable folder, one log line</div>
+  </div>
+
+  <h2>The log is the feature</h2>
+  <pre><span class="d">$</span> sorta why ~/Downloads/invoice-2026-11.pdf
+
+  <span class="k">destination</span>  Documents/Finance/Invoices/
+  <span class="k">rule</span>         finance.invoice <span class="g">(matched 2 of 3)</span>
+  <span class="k">signals</span>      format=pdf · text="tax invoice" · filename=/invoice/i
+  <span class="k">confidence</span>   0.94 <span class="d">(gate 0.80)</span>
+  <span class="k">hash</span>         blake3:9f2c…41ae <span class="d">(no duplicate found)</span>
+  <span class="k">undo</span>         sorta undo --last</pre>
+
+  <h2>Under the hood</h2>
+  <div class="cols">
+    <div>
+      <h3>It never guesses silently</h3>
+      <ul>
+        <li>Below the confidence gate → <code>_quarantine/</code>, not a random folder</li>
+        <li>Locked file → <code>_deferred/</code>, retried later</li>
+        <li>Every move is transactional: verify, then roll back on failure</li>
+        <li>History is JSONL — time-travel with <code>history --as-of</code></li>
+      </ul>
+    </div>
+    <div>
+      <h3>It never needs the network</h3>
+      <ul>
+        <li>Local embeddings, not an LLM</li>
+        <li>Duplicate detection by BLAKE3, then by cosine ≥ 0.92</li>
+        <li>A cloud provider is strictly opt-in</li>
+        <li>Tamper-evident audit chain: <code>sorta audit verify</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout">
+    <b>Status, stated plainly.</b> Phase 1 — the Tier-0 engine. What is marked working is implemented and exercised by the test suite; scaffolded paths return an explicit “not built in this build” error rather than pretending to work. The GUI window compiles; it has not been run on a screen.
+  </div>
+
+  <footer>
+    <span><a href="https://github.com/drsamonline/Sorta">Source</a> · <a href="https://github.com/drsamonline/Sorta/releases">Releases</a></span>
+    <span>Dr Sohil Momin · no tracking on this page</span>
+  </footer>
+
+</div>
+</body>
+</html>

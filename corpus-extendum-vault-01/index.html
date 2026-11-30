@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vault 01 — book storage for Corpus Extendum</title>
+<meta name="description" content="43 public-domain books, 146.8 MB of a 2.5 GB vault. PDF, EPUB, text, cover and a record per book. Storage only — deliberately no website here.">
+<link rel="canonical" href="https://drsamonline.github.io/corpus-extendum-vault-01/">
+<meta name="theme-color" content="#0e1116">
+<meta name="author" content="Dr. Sohil Momin">
+<style>
+  :root{
+    --bg:#0e1116;--panel:#151b23;--line:#232c38;--ink:#e9e4d8;--dim:#9aa4b0;
+    --brass:#c9a227;--brass-dim:#8c7018;--ok:#6fbf8b;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--mono);
+       background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 4px)}
+  .wrap{max-width:900px;margin:0 auto;padding:0 24px}
+  a{color:var(--brass);text-decoration:none;border-bottom:1px solid var(--brass-dim)}
+  a:hover{color:#f0cf5e;border-bottom-color:#f0cf5e}
+  a:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+  header{border-bottom:1px solid var(--line);padding:22px 0 26px;margin-bottom:44px}
+  .crumb{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);border:0}
+  .crumb:hover{color:var(--ink)}
+  .plate{display:flex;gap:20px;align-items:flex-start;margin-top:26px;flex-wrap:wrap}
+  .plate h1{margin:0;font-size:clamp(30px,6vw,50px);letter-spacing:-.02em;line-height:1.05;font-weight:600}
+  .plate h1 span{color:var(--brass)}
+  .stamp{margin-left:auto;text-align:right;font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+         color:var(--dim);border:1px solid var(--line);padding:8px 12px;border-radius:2px;line-height:1.9}
+  .lede{color:var(--dim);max-width:62ch;margin:18px 0 0}
+  /* capacity gauge */
+  .gauge{margin:38px 0 10px;border:1px solid var(--line);background:var(--panel);padding:18px 20px 20px}
+  .gauge .row{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.14em;
+              text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+  .bar{height:14px;background:#0a0d12;border:1px solid var(--line);position:relative;overflow:hidden}
+  .bar i{position:absolute;inset:0 auto 0 0;width:5.9%;background:linear-gradient(90deg,var(--brass-dim),var(--brass));display:block}
+  .bar u{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 17px,rgba(255,255,255,.05) 17px 18px);display:block}
+  .figures{display:flex;gap:26px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--dim)}
+  .figures b{color:var(--ink);font-weight:600}
+  /* shelf */
+  .shelf{margin:34px 0 6px;height:96px;display:flex;align-items:flex-end;gap:3px;
+         border-bottom:2px solid var(--line);padding-bottom:0}
+  .shelf span{display:block;background:linear-gradient(180deg,#2b3542,#1a2129);border:1px solid #313d4c;border-bottom:0;border-radius:2px 2px 0 0}
+  .shelf span:nth-child(3n){background:linear-gradient(180deg,#3a2f1c,#241d11);border-color:#4a3c22}
+  .shelf span:nth-child(4n){background:linear-gradient(180deg,#243a33,#16241f);border-color:#2f4a41}
+  .cap{font-size:11px;color:var(--dim);letter-spacing:.1em;margin:8px 0 46px}
+  h2{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass);
+     margin:44px 0 14px;font-weight:600}
+  h2::before{content:"§ ";color:var(--brass-dim)}
+  p{margin:0 0 14px;max-width:70ch}
+  .card{border:1px solid var(--line);background:var(--panel);padding:20px 22px;margin:0 0 16px}
+  .card h3{margin:0 0 8px;font-size:14px;letter-spacing:.06em;color:var(--ink)}
+  .card p{margin:0;color:var(--dim);font-size:14px}
+  dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:14px}
+  dt{color:var(--dim);letter-spacing:.08em}
+  dd{margin:0;color:var(--ink)}
+  pre{margin:0;background:#0a0d12;border:1px solid var(--line);padding:16px 18px;overflow-x:auto;
+      font-size:13px;color:#cfd6df;line-height:1.7}
+  pre b{color:var(--brass);font-weight:400}
+  .note{border-left:2px solid var(--brass-dim);padding:2px 0 2px 16px;color:var(--dim);font-size:14px;margin:22px 0}
+  footer{margin-top:64px;border-top:1px solid var(--line);padding:22px 0 56px;font-size:12px;color:var(--dim)}
+  footer .links{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <a class="crumb" href="https://drsamonline.github.io/">← all projects</a>
+  <div class="plate">
+    <div>
+      <h1>Vault <span>01</span></h1>
+      <p class="lede">Book storage for Corpus Extendum, the public-domain library. Ten books, a hundred — one shelf that keeps growing. This repository holds files and nothing else.</p>
+    </div>
+    <div class="stamp">State<br>open<br>cap 600 / 2.5 GB</div>
+  </div>
+</header>
+
+<div class="gauge">
+  <div class="row"><span>Occupied</span><span>146.8 MB of 2.5 GB</span></div>
+  <div class="bar"><i></i><u></u></div>
+  <div class="figures">
+    <span><b>43</b> books</span>
+    <span><b>4</b> files each</span>
+    <span><b>5.9%</b> of capacity</span>
+    <span><b>1 GB</b> — what Pages would have capped us at</span>
+  </div>
+</div>
+
+<div class="shelf" aria-hidden="true">
+  <span style="width:7px;height:74px"></span><span style="width:11px;height:88px"></span>
+  <span style="width:6px;height:66px"></span><span style="width:14px;height:92px"></span>
+  <span style="width:9px;height:80px"></span><span style="width:6px;height:70px"></span>
+  <span style="width:12px;height:86px"></span><span style="width:7px;height:62px"></span>
+  <span style="width:10px;height:90px"></span><span style="width:6px;height:72px"></span>
+  <span style="width:13px;height:84px"></span><span style="width:8px;height:68px"></span>
+  <span style="width:11px;height:94px"></span><span style="width:6px;height:64px"></span>
+  <span style="width:9px;height:78px"></span><span style="width:12px;height:88px"></span>
+  <span style="width:7px;height:70px"></span><span style="width:10px;height:82px"></span>
+  <span style="width:14px;height:90px"></span><span style="width:6px;height:66px"></span>
+  <span style="width:8px;height:76px"></span><span style="width:11px;height:86px"></span>
+  <span style="width:7px;height:60px"></span><span style="width:13px;height:92px"></span>
+  <span style="width:9px;height:74px"></span><span style="width:6px;height:68px"></span>
+  <span style="width:12px;height:84px"></span><span style="width:10px;height:80px"></span>
+</div>
+<p class="cap">43 spines, one per book. Decoration, not data — the real list is <code>index.txt</code>.</p>
+
+<h2>Why there is no site here</h2>
+<p>GitHub Pages caps a published site at 1 GB. This vault is built to reach 2.5 GB. Those two numbers cannot both be true, so the vault does not try to be a website: the library serves these files through jsDelivr and <code>raw.githubusercontent.com</code>, and the reading experience lives in the library, not here.</p>
+
+<h2>What a book is</h2>
+<div class="card">
+  <h3>books/&lt;slug&gt;/</h3>
+  <p><code>.pdf</code> · <code>.epub</code> · <code>.txt</code> · <code>cover.jpg</code> · <code>meta.json</code></p>
+</div>
+<p>The record is authoritative, not the filename. Title, author, translator, year, subjects, source URL, rights basis, file hash and text hash all live in <code>meta.json</code>. Everything the library shows comes from those files, so a book cannot disagree with its own description.</p>
+
+<h2>The catalogue</h2>
+<pre><b>index.txt</b>      one line per book, plain text
+<b>manifest.json</b>  the same, machine-readable
+<b>books/</b>         one folder per book</pre>
+
+<div class="note">Files arrive through the ingest script in the library repository. A sealed vault is read-only for good. If a record's rights basis is wrong, the fix is a commit to the library, not an edit here.</div>
+
+<h2>Read it</h2>
+<dl>
+  <dt>Library</dt><dd><a href="https://github.com/drsamonline/corpus-extendum">github.com/drsamonline/corpus-extendum</a></dd>
+  <dt>This vault</dt><dd><a href="https://github.com/drsamonline/corpus-extendum-vault-01">github.com/drsamonline/corpus-extendum-vault-01</a></dd>
+  <dt>Catalogue</dt><dd><a href="https://raw.githubusercontent.com/drsamonline/corpus-extendum-vault-01/main/index.txt">index.txt</a></dd>
+</dl>
+
+<footer>
+  <div class="links">
+    <a href="https://drsamonline.github.io/">All projects</a>
+    <a href="https://github.com/drsamonline/corpus-extendum-vault-01">Source</a>
+  </div>
+  Dr Sohil Momin · no account, no server, no tracking on this page · it makes zero external requests
+</footer>
+
+</div>
+</body>
+</html>

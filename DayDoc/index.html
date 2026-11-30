@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DayDoc — decision-first office notes</title>
+<meta name="description" content="Every notes app stores notes. DayDoc stores decisions, and treats notes as the evidence for them. Rust, Windows and Linux, plain Markdown and YAML on disk, no account and no server.">
+<link rel="canonical" href="https://drsamonline.github.io/DayDoc/">
+<meta name="theme-color" content="#fbf8f2">
+<meta name="author" content="Dr. Sohil Momin">
+<style>
+  :root{
+    --paper:#fbf8f2;--ink:#1b1a17;--dim:#6a6459;--rule:#d9d0c1;
+    --ox:#8a2f2a;--ox-soft:#f0e2dd;
+    --serif:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,"Times New Roman",serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.68 var(--serif);
+       background-image:radial-gradient(circle at 12% 8%,rgba(138,47,42,.045),transparent 45%)}
+  .sheet{max-width:760px;margin:0 auto;padding:0 28px 90px;position:relative}
+  a{color:var(--ox);text-decoration:none;border-bottom:1px solid rgba(138,47,42,.35)}
+  a:hover{border-bottom-color:var(--ox)}
+  a:focus-visible{outline:2px solid var(--ox);outline-offset:3px}
+  .top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+       padding:26px 0 10px;border-bottom:1px solid var(--rule);font-size:12px;
+       letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+  .top a{border:0;color:var(--dim)}
+  .top a:hover{color:var(--ox)}
+  h1{font-size:clamp(40px,9vw,76px);line-height:.95;margin:44px 0 6px;letter-spacing:-.03em;font-weight:400}
+  h1 em{font-style:italic;color:var(--ox)}
+  .sub{font-size:15px;color:var(--dim);letter-spacing:.02em;margin:0 0 34px;font-style:italic}
+  .rule{height:1px;background:var(--rule);margin:34px 0}
+  .lede{font-size:20px;line-height:1.6;margin:0 0 10px;max-width:34em}
+  .lede b{font-weight:600}
+  h2{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ox);
+     font-family:var(--serif);margin:44px 0 16px;font-weight:600}
+  /* the four kinds, as a ledger */
+  ol.kinds{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+  ol.kinds li{display:grid;grid-template-columns:44px 1fr;gap:18px;padding:18px 0;
+              border-bottom:1px solid var(--rule)}
+  ol.kinds .n{font-family:var(--mono);font-size:12px;color:var(--dim);padding-top:4px}
+  ol.kinds h3{margin:0 0 4px;font-size:19px;font-weight:600;letter-spacing:-.01em}
+  ol.kinds p{margin:0;color:var(--dim);font-size:15.5px}
+  ol.kinds .tag{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+                color:var(--ox);background:var(--ox-soft);padding:2px 7px;border-radius:2px;margin-left:8px;vertical-align:2px}
+  /* supersession chain */
+  .chain{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:13px;margin:8px 0 6px}
+  .chain .doc{border:1px solid var(--rule);background:#fff;padding:9px 13px;border-radius:2px}
+  .chain .doc.gone{color:var(--dim);text-decoration:line-through;text-decoration-color:rgba(138,47,42,.5)}
+  .chain .doc.live{border-color:var(--ox);box-shadow:0 0 0 3px var(--ox-soft)}
+  .chain .arrow{color:var(--dim)}
+  .chain small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-top:3px}
+  .note{border-left:2px solid var(--ox);padding:4px 0 4px 18px;margin:26px 0;color:var(--dim);font-size:15px}
+  /* not-list */
+  ul.not{list-style:none;padding:0;margin:0;columns:2;column-gap:34px}
+  ul.not li{break-inside:avoid;margin:0 0 12px;padding-left:22px;position:relative;font-size:15.5px;color:var(--dim)}
+  ul.not li::before{content:"×";position:absolute;left:0;top:-1px;color:var(--ox);font-size:16px}
+  /* identity */
+  dl.id{display:grid;grid-template-columns:auto 1fr;gap:10px 20px;font-size:15px;margin:0;
+        border-top:1px solid var(--rule);padding-top:16px}
+  dt{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);padding-top:3px}
+  dd{margin:0}
+  footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--dim);
+         display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+  @media (max-width:560px){ul.not{columns:1}.sheet{padding:0 20px 70px}}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="top">
+    <a href="https://drsamonline.github.io/">← all projects</a>
+    <span>DayDoc · v0.2.2 · MIT</span>
+  </div>
+
+  <h1>Day<em>Doc</em></h1>
+  <p class="sub">Decision-first office notes. Rust · Windows 10/11 · Linux x86_64.</p>
+
+  <p class="lede">Every notes app stores notes. DayDoc stores <b>decisions</b> — and treats notes as the evidence for them.</p>
+  <p class="lede" style="color:var(--dim);font-size:17px">That ontology is the product. Not the editor, not the sync, not an AI feature bolted onto a text box.</p>
+
+  <div class="rule"></div>
+
+  <h2>A note is one of four things</h2>
+  <ol class="kinds">
+    <li><span class="n">01</span><div><h3>Decision<span class="tag">DR-NNNN</span></h3><p>An atomic object: an identifier, a lifecycle, a supersession chain. It is the thing the vault exists to keep.</p></div></li>
+    <li><span class="n">02</span><div><h3>Evidence</h3><p>A note that supports, cites or contradicts a decision. It has no standing on its own.</p></div></li>
+    <li><span class="n">03</span><div><h3>Procedure</h3><p>An SOP that emerged because the same steps kept being written down. Promoted from repetition, not invented.</p></div></li>
+    <li><span class="n">04</span><div><h3>Task</h3><p>Something derived from a decision or a meeting. It points back at the decision that caused it.</p></div></li>
+  </ol>
+
+  <h2>Nothing is overwritten</h2>
+  <p style="margin:0 0 14px;color:var(--dim);font-size:15.5px">A decision that changes is superseded, not edited. The chain keeps the reason visible.</p>
+  <div class="chain">
+    <span class="doc gone">DR-0001<small>superseded</small></span>
+    <span class="arrow">→</span>
+    <span class="doc gone">DR-0004<small>superseded</small></span>
+    <span class="arrow">→</span>
+    <span class="doc live">DR-0011<small>in force</small></span>
+  </div>
+
+  <h2>What it is not</h2>
+  <ul class="not">
+    <li>Not a file manager or sorter.</li>
+    <li>Not a team wiki — a personal vault; sharing is git host access control.</li>
+    <li>Not a notes app with AI added on. The ledger is the schema.</li>
+    <li>Not a cloud service: no account, no server, no telemetry.</li>
+  </ul>
+
+  <h2>Identity</h2>
+  <dl class="id">
+    <dt>Language</dt><dd>Rust</dd>
+    <dt>Platforms</dt><dd>Windows 10/11 and Linux x86_64 — no macOS</dd>
+    <dt>On disk</dt><dd>Plain Markdown plus YAML, readable in any editor</dd>
+    <dt>Offline</dt><dd>Works offline forever; uninstalling DayDoc loses nothing</dd>
+    <dt>Licence</dt><dd>MIT</dd>
+  </dl>
+
+  <div class="note">Your vault is a folder of files, not a database you need this program to open. That is the only reason a notes app can be trusted with decisions.</div>
+
+  <footer>
+    <a href="https://github.com/drsamonline/DayDoc">Source on GitHub</a>
+    <a href="https://github.com/drsamonline/DayDoc/releases">Releases</a>
+    <a href="https://drsamonline.github.io/">All projects</a>
+  </footer>
+
+</div>
+</body>
+</html>

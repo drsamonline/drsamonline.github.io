@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nodus — one browser core, many faces</title>
+<meta name="description" content="libnodus is a browser core as a library: HTML parse, CSS cascade, layout, fetch, cache, history, forms. Framebuffer, GTK, headless and text frontends on top. A NetSurf fork, tier 1 of the Aetheris family.">
+<link rel="canonical" href="https://drsamonline.github.io/nodus/">
+<meta name="theme-color" content="#0b1220">
+<meta name="author" content="Dr. Sohil Momin">
+<style>
+  :root{
+    --bg:#0b1220;--panel:#101a2b;--line:rgba(120,190,220,.16);--grid:rgba(120,190,220,.07);
+    --ink:#dce8f2;--dim:#7f93a8;--cy:#4fd1c5;--cy-dim:#2b7f78;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--mono);
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px),
+                     linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:34px 34px,34px 34px}
+  .wrap{max-width:940px;margin:0 auto;padding:0 24px}
+  a{color:var(--cy);text-decoration:none;border-bottom:1px dashed var(--cy-dim)}
+  a:hover{border-bottom-style:solid}
+  a:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+  .bar{display:flex;justify-content:space-between;gap:14px;padding:20px 0;font-size:11px;
+       letter-spacing:.16em;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--line)}
+  .bar a{border:0;color:var(--dim)}.bar a:hover{color:var(--cy)}
+  .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center;padding:46px 0 30px}
+  h1{margin:0;font-size:clamp(34px,6.4vw,58px);line-height:1;letter-spacing:-.03em;font-weight:600}
+  h1 .dim{color:var(--cy)}
+  .pron{font-size:13px;color:var(--dim);margin:10px 0 18px;font-style:italic}
+  .lede{margin:0;color:#b9c9d8;max-width:46ch}
+  figure{margin:0;text-align:center}
+  figcaption{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-top:10px}
+  h2{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--cy);
+     margin:52px 0 16px;font-weight:600;display:flex;align-items:center;gap:12px}
+  h2::after{content:"";flex:1;height:1px;background:var(--line)}
+  /* tier rail */
+  .tiers{display:grid;gap:8px;margin:0}
+  .tier{display:grid;grid-template-columns:56px 1fr auto;gap:16px;align-items:center;
+        border:1px solid var(--line);background:var(--panel);padding:14px 18px;border-radius:3px}
+  .tier .t{font-size:11px;letter-spacing:.14em;color:var(--dim)}
+  .tier .n{font-size:15px}
+  .tier .m{font-size:11px;color:var(--dim);letter-spacing:.06em}
+  .tier.here{border-color:var(--cy);background:rgba(79,209,197,.07);box-shadow:inset 3px 0 0 var(--cy)}
+  .tier.here .n{color:var(--cy);font-weight:600}
+  .tier.here .m{color:#a8d8d3}
+  /* core vs frontends */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0}
+  .box{border:1px solid var(--line);background:var(--panel);padding:20px 22px;border-radius:3px}
+  .box h3{margin:0 0 10px;font-size:14px;letter-spacing:.04em}
+  .box h3 span{color:var(--cy)}
+  .box ul{margin:0;padding-left:18px;color:var(--dim);font-size:14px;line-height:1.9}
+  .box ul li::marker{color:var(--cy-dim)}
+  pre{margin:16px 0 0;background:#080e19;border:1px solid var(--line);padding:16px 18px;overflow-x:auto;
+      font-size:12.5px;color:#b9c9d8;line-height:1.8}
+  pre b{color:var(--cy);font-weight:400}
+  pre i{color:var(--dim);font-style:normal}
+  .quote{border-left:2px solid var(--cy-dim);padding:2px 0 2px 18px;color:var(--dim);font-size:15px;margin:24px 0 0;max-width:64ch}
+  footer{margin-top:60px;border-top:1px solid var(--line);padding:22px 0 60px;font-size:12px;color:var(--dim);
+         display:flex;gap:22px;flex-wrap:wrap;justify-content:space-between}
+  @media (max-width:760px){.hero{grid-template-columns:1fr}.split{grid-template-columns:1fr}figure{order:-1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="bar">
+    <a href="https://drsamonline.github.io/">← all projects</a>
+    <span>C · Aetheris tier 1 · 25–70 MB</span>
+  </div>
+
+  <div class="hero">
+    <div>
+      <h1>One core.<br><span class="dim">Many faces.</span></h1>
+      <p class="pron">nodus, nodi (m.) — a knot; a node.</p>
+      <p class="lede">A knot is where separate strands hold each other without being spliced into one. That is the shape of this project: one browser core, several frontends, tied together by an interface instead of by a build flag.</p>
+    </div>
+    <figure>
+      <svg viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="Three strands crossing and holding each other at a single knot">
+        <g fill="none" stroke="#2b7f78" stroke-width="2">
+          <circle cx="110" cy="110" r="74"/>
+        </g>
+        <g fill="none" stroke="#4fd1c5" stroke-width="3" stroke-linecap="round">
+          <path d="M40 78 C 84 78, 92 142, 136 142 S 186 96, 180 78"/>
+          <path d="M40 142 C 84 142, 92 78, 136 78 S 186 124, 180 142"/>
+        </g>
+        <circle cx="110" cy="110" r="7" fill="#0b1220" stroke="#4fd1c5" stroke-width="3"/>
+      </svg>
+      <figcaption>Two strands, one knot, no splice</figcaption>
+    </figure>
+  </div>
+
+  <h2>The core is the product</h2>
+  <div class="split">
+    <div class="box">
+      <h3>libnodus <span>— the library</span></h3>
+      <ul>
+        <li>HTML parse</li>
+        <li>CSS cascade</li>
+        <li>Layout</li>
+        <li>Fetch and cache</li>
+        <li>History and forms</li>
+        <li>A documented C ABI</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Frontends <span>— consumers</span></h3>
+      <ul>
+        <li>framebuffer — no toolkit, draws itself</li>
+        <li>GTK — the graphical one</li>
+        <li>headless — scriptable, no screen</li>
+        <li>text — a real text-mode browser</li>
+      </ul>
+    </div>
+  </div>
+  <p class="quote">NetSurf already had this shape. Nodus turns it into a promise with a version number.</p>
+
+  <h2>Where it sits</h2>
+  <div class="tiers">
+    <div class="tier"><span class="t">T0</span><span class="n">Aetheris</span><span class="m">full fidelity · 200 MB+</span></div>
+    <div class="tier here"><span class="t">T1</span><span class="n">Nodus — this repository</span><span class="m">shared core · 25–70 MB</span></div>
+    <div class="tier"><span class="t">T2</span><span class="n">Sorex</span><span class="m">everyday GUI · 15–30 MB</span></div>
+    <div class="tier"><span class="t">T3</span><span class="n">Volumen</span><span class="m">text only · 5–8 MB</span></div>
+  </div>
+
+  <h2>Provenance</h2>
+  <pre><b>upstream</b>  NetSurf @ f08191a
+<b>shape</b>     library + frontends, not a browser binary
+<i>// the fork is not the point. The ABI is.</i></pre>
+
+  <footer>
+    <span><a href="https://github.com/drsamonline/nodus">Source</a> · <a href="https://github.com/drsamonline/nodus/blob/main/FAMILY.md">Aetheris family</a></span>
+    <span>Fork of NetSurf · upstream licence travels with the code</span>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Volumen — the web as text, at the speed of reading</title>
+<meta name="description" content="A Lynx fork rebuilt around two jobs: reading without distraction, and turning a page into JSON, Markdown or reader text a program can use. Text only, 5–8 MB, works over a 9600 baud link.">
+<link rel="canonical" href="https://drsamonline.github.io/volumen/">
+<meta name="theme-color" content="#efe6d3">
+<meta name="author" content="Dr. Sohil Momin">
+<style>
+  :root{
+    --parch:#efe6d3;--parch2:#e7dcc4;--ink:#2b241a;--dim:#6b5c44;--sepia:#6b4f2a;
+    --rule:rgba(107,79,42,.28);--term:#1a1611;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --serif:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:#e3d8c0;color:var(--ink);font:16px/1.75 var(--mono)}
+  /* the unrolled scroll: one continuous column, ragged at both ends */
+  .scroll{max-width:720px;margin:0 auto;background:var(--parch);position:relative;
+          padding:0 40px 80px;
+          box-shadow:0 0 0 1px rgba(107,79,42,.18),0 20px 60px rgba(60,45,25,.18)}
+  .scroll::before,.scroll::after{content:"";position:absolute;left:0;right:0;height:14px;display:block;
+    background:repeating-linear-gradient(90deg,var(--parch) 0 9px,transparent 9px 16px);}
+  .scroll::before{top:-7px}
+  .scroll::after{bottom:-7px}
+  .band{display:flex;justify-content:space-between;gap:14px;padding:24px 0 10px;
+        font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);
+        border-bottom:1px solid var(--rule)}
+  .band a{color:var(--dim);text-decoration:none;border:0}
+  .band a:hover{color:var(--sepia)}
+  a{color:var(--sepia);text-decoration:none;border-bottom:1px solid var(--rule)}
+  a:hover{border-bottom-color:var(--sepia)}
+  a:focus-visible{outline:2px solid var(--sepia);outline-offset:3px}
+  h1{font:400 clamp(30px,6vw,46px)/1.06 var(--serif);letter-spacing:-.02em;margin:44px 0 4px}
+  .latin{font-family:var(--serif);font-style:italic;color:var(--dim);font-size:14px;margin:0 0 26px}
+  .lede{font-size:16.5px;margin:0 0 8px}
+  .lede em{font-style:normal;background:linear-gradient(transparent 62%,rgba(107,79,42,.22) 62%)}
+  h2{font:600 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--sepia);
+     margin:48px 0 4px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+  p{margin:14px 0;max-width:64ch}
+  .jobs{margin:18px 0 0;display:grid;gap:14px}
+  .job{border-left:2px solid var(--sepia);padding:2px 0 2px 18px}
+  .job h3{margin:0 0 4px;font:600 13px/1.5 var(--mono);letter-spacing:.02em}
+  .job p{margin:0;color:var(--dim);font-size:14.5px}
+  pre{margin:16px 0 0;background:var(--term);color:#e6dcc6;padding:16px 18px;overflow-x:auto;
+      font-size:12.5px;line-height:1.85;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+  pre .p{color:#8fbf8f}
+  pre .k{color:#d8b26a}
+  pre .s{color:#b9a37e}
+  pre .c{color:#7d7361}
+  .formats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--rule);
+           border:1px solid var(--rule);margin:18px 0 0}
+  .formats div{background:var(--parch);padding:14px 14px}
+  .formats b{display:block;font-size:13px;letter-spacing:.04em;margin-bottom:4px}
+  .formats span{font-size:12px;color:var(--dim);line-height:1.6}
+  dl.attrs{margin:18px 0 0;display:grid;grid-template-columns:auto 1fr;gap:0}
+  dt,dd{margin:0;padding:9px 0;border-bottom:1px dotted var(--rule);font-size:13.5px}
+  dt{color:var(--dim);letter-spacing:.1em;text-transform:uppercase;font-size:11px;padding-right:20px}
+  footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--rule);
+         display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;font-size:12px;color:var(--dim)}
+  @media (max-width:620px){
+    .scroll{padding:0 22px 64px}
+    .formats{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="scroll">
+
+  <div class="band">
+    <a href="https://drsamonline.github.io/">← all projects</a>
+    <span>Aetheris · tier 3 · 5–8 MB</span>
+  </div>
+
+  <h1>Volumen</h1>
+  <p class="latin">volumen, voluminis (n.) — a roll, a scroll, a book</p>
+
+  <p class="lede">Before books had pages they had volume: one continuous thing you unrolled and read. That is the shape of a text browser, and <em>it is the shape of the output this one produces</em>.</p>
+  <p>A fork of <a href="https://invisible-island.net/lynx/">Lynx</a> at commit <code>7f67078</code>, kept small, and rebuilt around the two jobs a text browser is uniquely good at.</p>
+
+  <h2>The two jobs</h2>
+  <div class="jobs">
+    <div class="job">
+      <h3>Reading without distraction</h3>
+      <p>No images, no layout, no waiting. A rendering model that works over a 9600 baud link — because it was designed for one.</p>
+    </div>
+    <div class="job">
+      <h3>Turning the web into data</h3>
+      <p>One command turns a page into structured output with headings, links, lists and tables intact, so a script — or a language model — can use it.</p>
+    </div>
+  </div>
+
+  <h2>The machine interface</h2>
+  <pre><span class="p">$</span> volumen --dump --format=json https://example.org/article
+
+<span class="c">// stdout — no browser, no render tree, just the page as data</span>
+{
+  <span class="k">"title"</span>: <span class="s">"On reading slowly"</span>,
+  <span class="k">"headings"</span>: [<span class="s">"I. The scroll"</span>, <span class="s">"II. The page"</span>],
+  <span class="k">"links"</span>: 14,
+  <span class="k">"tables"</span>: 1,
+  <span class="k">"text"</span>: <span class="s">"…"</span>
+}</pre>
+
+  <div class="formats">
+    <div><b>json</b><span>Fields a program can index, join or store.</span></div>
+    <div><b>markdown</b><span>Structure preserved, readable by a human.</span></div>
+    <div><b>reader</b><span>Plain prose, nothing else. The default.</span></div>
+  </div>
+
+  <h2>Field marks</h2>
+  <dl class="attrs">
+    <dt>Upstream</dt><dd>Lynx @ 7f67078</dd>
+    <dt>Language</dt><dd>C</dd>
+    <dt>Footprint</dt><dd>5–8 MB</dd>
+    <dt>Family</dt><dd>Aetheris, tier 3 — text and automation</dd>
+    <dt>Licence</dt><dd>inherited from Lynx</dd>
+  </dl>
+
+  <footer>
+    <span><a href="https://github.com/drsamonline/volumen">Source</a> · <a href="https://github.com/drsamonline/volumen/blob/main/FAMILY.md">Aetheris family</a></span>
+    <span>Dr Sohil Momin · no tracking, no fonts, no requests</span>
+  </footer>
+
+</div>
+</body>
+</html>

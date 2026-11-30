@@ -283,7 +283,14 @@ def build_records(repos: list[dict], curated: dict) -> list[dict]:
         elif has_pages:
             landing = f"{SITE}/{name}/"
         else:
-            landing = ""
+            # A page this repository publishes on the project's behalf. Some projects
+            # have no Pages of their own - a storage vault, a Rust desktop app, a C
+            # browser fork - so the hub serves /<name>/ for them out of this repo.
+            # Detected by the file on disk rather than a hand-maintained list, which
+            # means creating the page is the only step needed: the next refresh puts
+            # it in repos.json and sitemap.xml with no edit here.
+            hub_page = os.path.join(ROOT, name, "index.html")
+            landing = f"{SITE}/{name}/" if os.path.isfile(hub_page) else ""
         records.append({
             "name": name,
             "key": key,

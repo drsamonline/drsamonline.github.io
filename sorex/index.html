@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sorex — a featherweight browser for machines the modern web forgot</title>
+<meta name="description" content="A no-JavaScript FLTK browser, forked from Dillo and hardened for speed. Scriptable from the shell. Runs on 2 GB netbooks, Pentium M ThinkPads and 512 MB Raspberry Pis. Tier 2 of the Aetheris family.">
+<link rel="canonical" href="https://drsamonline.github.io/sorex/">
+<meta name="theme-color" content="#f4efe4">
+<meta name="author" content="Dr. Sohil Momin">
+<style>
+  :root{
+    --paper:#f4efe4;--card:#fdfbf4;--ink:#24211c;--dim:#6f6857;--rule:#c9bfa8;
+    --rust:#a4552b;--moss:#5c6b45;
+    --serif:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,serif;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16.5px/1.7 var(--serif)}
+  .plate{max-width:820px;margin:0 auto;padding:0 26px 90px}
+  a{color:var(--rust);text-decoration:none;border-bottom:1px solid rgba(164,85,43,.35)}
+  a:hover{border-bottom-color:var(--rust)}
+  a:focus-visible{outline:2px solid var(--rust);outline-offset:3px}
+  .head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+        padding:22px 0 12px;border-bottom:2px solid var(--ink);font:11px/1 var(--sans);
+        letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+  .head a{border:0;color:var(--dim)}.head a:hover{color:var(--rust)}
+  .title{display:grid;grid-template-columns:1fr auto;gap:26px;align-items:start;padding:40px 0 0}
+  h1{margin:0;font-size:clamp(38px,8vw,66px);line-height:.98;letter-spacing:-.02em;font-weight:400}
+  .latin{font-style:italic;color:var(--moss);font-size:15px;margin:12px 0 0;letter-spacing:.02em}
+  .lede{font-size:19.5px;line-height:1.6;margin:20px 0 0;max-width:33em}
+  .specimen{border:1px solid var(--rule);background:var(--card);padding:16px 16px 12px;text-align:center;min-width:150px}
+  .specimen .box{height:92px;display:flex;align-items:flex-end;justify-content:center;gap:4px;margin-bottom:10px}
+  .specimen .box i{display:block;width:7px;background:var(--moss);border-radius:1px 1px 0 0}
+  .specimen .box i:nth-child(even){background:var(--rust)}
+  .specimen figcaption{font:10px/1.6 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  h2{font:600 11px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--rust);
+     margin:50px 0 6px;padding-bottom:8px;border-bottom:1px dotted var(--rule)}
+  p{margin:14px 0;max-width:66ch}
+  /* field attributes */
+  dl.attrs{margin:16px 0 0;display:grid;grid-template-columns:auto 1fr;gap:0}
+  dt,dd{margin:0;padding:11px 0;border-bottom:1px dotted var(--rule);font-size:15.5px}
+  dt{font:11px/2.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding-right:22px}
+  dd{font-family:var(--mono);font-size:13.5px}
+  /* habitat chips */
+  .habitat{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
+  .habitat li{font:12px/1 var(--sans);letter-spacing:.04em;border:1px solid var(--rule);background:var(--card);
+              padding:9px 12px;border-radius:999px;color:var(--dim)}
+  .pull{border-left:3px solid var(--moss);background:var(--card);padding:16px 20px;margin:26px 0;
+        font-style:italic;font-size:16.5px;color:#3d3a31;max-width:60ch}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:8px}
+  .two h3{font:600 13px/1.4 var(--sans);margin:0 0 6px;letter-spacing:.02em}
+  .two p{margin:0;font-size:15px;color:var(--dim)}
+  footer{margin-top:64px;border-top:2px solid var(--ink);padding-top:16px;
+         display:flex;gap:22px;flex-wrap:wrap;justify-content:space-between;
+         font:12px/1.7 var(--sans);color:var(--dim)}
+  @media (max-width:640px){.title{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="plate">
+
+  <div class="head">
+    <a href="https://drsamonline.github.io/">← all projects</a>
+    <span>Aetheris · tier 2 · GPL-3.0</span>
+  </div>
+
+  <div class="title">
+    <div>
+      <h1>Sorex</h1>
+      <p class="latin">sorex, sorecis (m.) — shrew</p>
+      <p class="lede">The smallest mammal with a real bite: a metabolism fast enough to starve overnight, eyesight poor enough to work in the dark. That is the brief.</p>
+    </div>
+    <figure class="specimen" style="margin:0">
+      <div class="box" aria-hidden="true">
+        <i style="height:38px"></i><i style="height:52px"></i><i style="height:30px"></i>
+        <i style="height:64px"></i><i style="height:44px"></i><i style="height:58px"></i>
+        <i style="height:26px"></i><i style="height:48px"></i>
+      </div>
+      <figcaption>15–30 MB<br>resident</figcaption>
+    </figure>
+  </div>
+
+  <h2>Habitat</h2>
+  <ul class="habitat">
+    <li>2 GB netbooks</li>
+    <li>Pentium M ThinkPads</li>
+    <li>Raspberry Pi, 512 MB</li>
+    <li>VMs on a metered connection</li>
+    <li>machines the modern web forgot</li>
+  </ul>
+
+  <h2>Description</h2>
+  <p>A featherweight graphical web browser, forked from <a href="https://dillo-browser.org/">Dillo</a> at commit <code>6856c50</code>, hardened for speed, made scriptable, and given the parts a browser needs in 2026 — without giving it a JavaScript engine.</p>
+
+  <div class="two">
+    <div>
+      <h3>No JavaScript, by policy and by architecture</h3>
+      <p>Not a setting that can be flipped. There is no engine to flip. Pages that need script are handed to a higher tier instead of failing quietly.</p>
+    </div>
+    <div>
+      <h3>Scriptable from the shell</h3>
+      <p>Dillo 3.3 grew an interface; Sorex takes it seriously. A browser you can drive from a script is a browser that fits in a pipeline.</p>
+    </div>
+  </div>
+
+  <p class="pull">Tier 2 of the Aetheris family: the everyday GUI. T0 is full fidelity, T1 is the shared core, T3 is text only. Sorex is the one you actually browse in on old hardware.</p>
+
+  <h2>Field marks</h2>
+  <dl class="attrs">
+    <dt>Upstream</dt><dd>Dillo @ 6856c50</dd>
+    <dt>Toolkit</dt><dd>FLTK</dd>
+    <dt>Language</dt><dd>C++</dd>
+    <dt>Script engine</dt><dd>none — by design</dd>
+    <dt>Footprint</dt><dd>15–30 MB</dd>
+    <dt>Licence</dt><dd>GPL-3.0</dd>
+  </dl>
+
+  <footer>
+    <span><a href="https://github.com/drsamonline/sorex">Source</a> · <a href="https://github.com/drsamonline/sorex/blob/main/FAMILY.md">Aetheris family</a></span>
+    <span>Dr Sohil Momin · no tracking, no fonts, no requests</span>
+  </footer>
+
+</div>
+</body>
+</html>
