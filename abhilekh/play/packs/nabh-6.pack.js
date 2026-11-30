@@ -499,7 +499,9 @@
    "blocks": [
     {
      "type": "h2",
-     "text": "1. Policy"
+     "text": "1. Policy",
+     "text_hi": "1. नीति",
+     "text_mr": "1. धोरण"
     },
     {
      "type": "list",
@@ -509,11 +511,25 @@
       "A legally acceptable representative consents where the patient cannot.",
       "Consent is recorded on the approved form with date, time and signature."
      ],
-     "exemplar": true
+     "exemplar": true,
+     "items_hi": [
+      "कम से कम जोखिम से अधिक वाले हर प्रक्रिया से पहले सूचित सहमति।",
+      "स्पष्टीकरण में बीमारी, प्रक्रिया, फायदे, जोखिम और विकल्पों को शामिल किया जाना।",
+      "जहां मरीज सहमति नहीं दे सकता, वहां कानूनी रूप से मान्य प्रतिनिधि सहमति देता है।",
+      "तय फॉर्म पर तारीख, समय और हस्ताक्षर के साथ सहमति दर्ज की जाती है।"
+     ],
+     "items_mr": [
+      "किमान धोक्यापेक्षा जास्त धोका असलेल्या प्रत्येक प्रक्रियेपूर्वी माहितीपूर्ण संमती घेतली जाते.",
+      "स्पष्टीकरणामध्ये आजाराची स्थिती, प्रक्रिया, फायदे, धोके आणि पर्यायांचा समावेश असतो.",
+      "रुग्ण असमर्थ असल्यास कायदेशीररीत्या स्वीकार्य प्रतिनिधी संमती देतो.",
+      "तारीख, वेळ आणि स्वाक्षरीसह मंजूर केलेल्या फॉर्मवर संमतीची नोंद केली जाते."
+     ]
     },
     {
      "type": "h2",
-     "text": "2. Form"
+     "text": "2. Form",
+     "text_hi": "2. फॉर्म",
+     "text_mr": "2. फॉर्म"
     },
     {
      "type": "table",
@@ -1222,7 +1238,9 @@
    "blocks": [
     {
      "type": "h2",
-     "text": "1. Rights"
+     "text": "1. Rights",
+     "text_hi": "1. अधिकार",
+     "text_mr": "1. अधिकार"
     },
     {
      "type": "list",
@@ -1235,11 +1253,31 @@
       "To an itemised bill and an explanation.",
       "To complain and receive a response within the stated time."
      ],
-     "exemplar": true
+     "exemplar": true,
+     "items_hi": [
+      "गरिमा और भेदभाव न होना।",
+      "इलाज करने वालों का नाम और योग्यता जानना।",
+      "बीमारी, इलाज की योजना, जोखिम और खर्च के बारे में ऐसी भाषा में बताया जाना जो वे समझ सकें।",
+      "इलाज से मना करने और दूसरी राय लेने का अधिकार।",
+      "निजता और गोपनीयता।",
+      "बिल की पूरी जानकारी और उसका स्पष्टीकरण पाने का अधिकार।",
+      "शिकायत करने और तय समय के भीतर जवाब पाने का अधिकार।"
+     ],
+     "items_mr": [
+      "सन्मान आणि भेदभाव न करणे.",
+      "उपचार करणाऱ्यांचे नाव आणि पात्रता जाणून घेण्याचा अधिकार.",
+      "त्यांना समजेल अशा भाषेत निदान, योजना, धोके आणि खर्च याबद्दल माहिती मिळवण्याचा अधिकार.",
+      "उपचारास नकार देण्याचा आणि दुसऱ्या डॉक्टरांचा सल्ला घेण्याचा अधिकार.",
+      "गोपनीयता आणि प्रायव्हसीचा अधिकार.",
+      "तक्रार नोंदवण्याचा आणि तपशीलवार बिल व स्पष्टीकरण मिळवण्याचा अधिकार.",
+      "ठराविक वेळेत तक्रारीची दखल घेण्याचा आणि उत्तर मिळवण्याचा अधिकार."
+     ]
     },
     {
      "type": "h2",
-     "text": "2. Responsibilities"
+     "text": "2. Responsibilities",
+     "text_hi": "2. जिम्मेदारियां",
+     "text_mr": "2. जबाबदाऱ्या"
     },
     {
      "type": "list",
@@ -1249,16 +1287,32 @@
       "Respecting hospital property and the privacy of others.",
       "Meeting financial obligations as explained."
      ],
-     "exemplar": true
+     "exemplar": true,
+     "items_hi": [
+      "स्वास्थ्य, दवाओं और मेडिकल इतिहास के बारे में सही जानकारी।",
+      "तय योजना का पालन करना और फॉलो-अप के लिए आना।",
+      "अस्पताल की संपत्ति और दूसरों की निजता का सम्मान करना।",
+      "बताए गए अनुसार आर्थिक जिम्मेदारियां पूरी करना।"
+     ],
+     "items_mr": [
+      "आरोग्य, औषधे आणि वैद्यकीय इतिहास याबद्दल अचूक माहिती मिळवण्याचा अधिकार.",
+      "ठरलेल्या योजनेचे पालन करण्याचा आणि फॉलो-अपसाठी उपस्थित राहण्याचा अधिकार.",
+      "रुग्णालयाच्या मालमत्तेचा आणि इतरांच्या प्रायव्हसीचा आदर करण्याचा अधिकार.",
+      "स्पष्ट केल्याप्रमाणे आर्थिक जबाबदाऱ्या पूर्ण करण्याचा अधिकार."
+     ]
     },
     {
      "type": "h2",
-     "text": "3. Display"
+     "text": "3. Display",
+     "text_hi": "3. प्रदर्शन",
+     "text_mr": "3. प्रदर्शन"
     },
     {
      "type": "p",
      "text": "Displayed at the registration desk and in each ward in the languages spoken locally, and given in writing at admission.",
-     "exemplar": true
+     "exemplar": true,
+     "text_hi": "स्थानीय बोली जाने वाली भाषाओं में रजिस्ट्रेशन डेस्क और हर वार्ड में प्रदर्शित, और भर्ती के समय लिखित रूप में दिया जाना।",
+     "text_mr": "स्थानिक भाषेत बोलल्या जाणाऱ्या भाषांमध्ये नोंदणी डेस्कवर आणि प्रत्येक वॉर्डमध्ये प्रदर्शित केलेले, आणि प्रवेशाच्या वेळी लेखी स्वरूपात दिलेले."
     },
     {
      "type": "evidence",
@@ -1280,7 +1334,9 @@
    "blocks": [
     {
      "type": "h2",
-     "text": "1. Procedure"
+     "text": "1. Procedure",
+     "text_hi": "1. प्रक्रिया",
+     "text_mr": "1. प्रक्रिया"
     },
     {
      "type": "list",
@@ -1290,11 +1346,25 @@
       "Investigated by the department and answered in writing.",
       "Analysed monthly for patterns and reported to the quality committee."
      ],
-     "exemplar": true
+     "exemplar": true,
+     "items_hi": [
+      "1. प्रक्रिया",
+      "2. रजिस्टर",
+      "डेस्क पर, ड्रॉप बॉक्स या फोन के जरिए मिली शिकायतें, उसी दिन दर्ज की जाती हैं।",
+      "तय समय के भीतर पावती दी जाती है।"
+     ],
+     "items_mr": [
+      "1. प्रक्रिया",
+      "2. रजिस्टर",
+      "डेस्कवर, बॉक्सद्वारे किंवा फोनद्वारे प्राप्त झालेल्या तक्रारी, त्याच दिवशी नोंदवल्या जातात.",
+      "ठराविक वेळेत पावती दिली जाते."
+     ]
     },
     {
      "type": "h2",
-     "text": "2. Register"
+     "text": "2. Register",
+     "text_hi": "2. रजिस्टर",
+     "text_mr": "2. रजिस्टर"
     },
     {
      "type": "table",
@@ -4297,7 +4367,60 @@
     }
    ]
   }
- ]
+ ],
+ "chapterStats": {
+  "AAC": {
+   "standards": 13,
+   "elements": 87,
+   "core": 6
+  },
+  "COP": {
+   "standards": 20,
+   "elements": 135,
+   "core": 13
+  },
+  "MOM": {
+   "standards": 11,
+   "elements": 68,
+   "core": 13
+  },
+  "PRE": {
+   "standards": 8,
+   "elements": 52,
+   "core": 12
+  },
+  "IPC": {
+   "standards": 8,
+   "elements": 49,
+   "core": 13
+  },
+  "PSQ": {
+   "standards": 7,
+   "elements": 46,
+   "core": 8
+  },
+  "ROM": {
+   "standards": 6,
+   "elements": 37,
+   "core": 4
+  },
+  "FMS": {
+   "standards": 7,
+   "elements": 43,
+   "core": 11
+  },
+  "HRM": {
+   "standards": 13,
+   "elements": 76,
+   "core": 16
+  },
+  "IMS": {
+   "standards": 7,
+   "elements": 45,
+   "core": 9
+  }
+ },
+ "statsNote": "Per-chapter counts are from the standard's own summary table. That table sums to 638 elements against a stated total of 639; the difference is in the source, not in this count."
 };
   if (typeof module !== "undefined" && module.exports) module.exports = PACK;
   if (root) { root.ABHILEKH_PACKS = (root.ABHILEKH_PACKS || []).concat([PACK]); }

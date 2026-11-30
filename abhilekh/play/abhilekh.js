@@ -70,6 +70,9 @@ function buildTokenMap(settings, doc) {
   const cm = (settings.committees || []).find(c => c.name && c.name === m.committee) || {};
 
   return {
+    department: (m.department || ''),
+    grievance_officer: ((settings.people || []).find(p => p.role === 'quality_manager') || {}).name || '',
+    treating_practitioner: ((settings.people || []).find(p => p.role === 'superintendent') || {}).name || '',
     committee_name: cm.name || '',
     committee_chair: cm.chair || '',
     committee_secretary: cm.secretary || '',
@@ -148,6 +151,49 @@ function insertTokenAtCursor(el, token) {
 }
 
 
+/* ---------------------------------------------------------------- encryption */
+// A passphrase, if the hospital sets one, encrypts every record before it reaches
+// IndexedDB. The key is derived in the browser and never leaves it; losing the
+// passphrase loses the data, which is the point of it.
+const PBKDF2_ITER = 200000;
+
+function b64FromBytes(bytes) {
+  let bin = '';
+  const arr = new Uint8Array(bytes);
+  for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+  return (typeof btoa !== 'undefined' ? btoa(bin) : Buffer.from(bin, 'binary').toString('base64'));
+}
+
+function bytesFromB64(b64) {
+  const bin = (typeof atob !== 'undefined' ? atob(b64) : Buffer.from(b64, 'base64').toString('binary'));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function deriveKey(passphrase, saltB64, iterations) {
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', enc.encode(String(passphrase)), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: bytesFromB64(saltB64), iterations: iterations || PBKDF2_ITER, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+  );
+}
+
+async function encryptJSON(key, obj) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
+  return { e: 1, iv: b64FromBytes(iv), ct: b64FromBytes(ct) };
+}
+
+async function decryptJSON(key, env) {
+  if (!env || env.e !== 1) throw new Error('Not an encrypted record.');
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytesFromB64(env.iv) }, key, bytesFromB64(env.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+function newSalt() { return b64FromBytes(crypto.getRandomValues(new Uint8Array(16))); }
+
 /* ---------------------------------------------------------------- storage */
 const DB_NAME = 'abhilekh';
 const DB_VER = 1;
@@ -156,6 +202,20 @@ const DB_VER = 1;
 // app keeps working in memory and says so. It never reports a failed save as saved.
 let MEM = null;
 let STORAGE_MODE = 'indexeddb';
+let SKEY = null;          // the session key, in memory only
+let ENC_META = null;      // {salt, iter} when a passphrase is set
+
+function isLocked() { return !!ENC_META && !SKEY; }
+
+async function wrap(obj) {
+  if (!SKEY) return obj;
+  return { __enc: await encryptJSON(SKEY, obj) };
+}
+async function unwrap(rec) {
+  if (!rec || !rec.__enc) return rec;
+  if (!SKEY) throw new Error('This record is encrypted. Unlock with the passphrase first.');
+  return decryptJSON(SKEY, rec.__enc);
+}
 function mem() { if (!MEM) MEM = { settings: null, docs: [], audit: [] }; return MEM; }
 function storageMode() { return STORAGE_MODE; }
 
@@ -195,7 +255,11 @@ const DEFAULT_SETTINGS = {
     standardLabel: 'NCH Minimum Essential Standards'
   },
   people: [], departments: [], committees: [], licences: [],
-  numbering: { prefix: '', counters: {} }
+  numbering: { prefix: '', counters: {} },
+  actingAs: { name: '', role: '' },
+  users: [],
+  print: { letterhead: false, letterheadOffsetMm: 35, watermark: 'auto' },
+  language: 'en'
 };
 
 function normaliseSettings(v) {
@@ -206,6 +270,10 @@ function normaliseSettings(v) {
   out.departments = out.departments || [];
   out.committees = (out.committees || []).map(c => Object.assign({ members: [] }, c, { members: Array.isArray(c.members) ? c.members : [] }));
   out.licences = out.licences || [];
+  out.actingAs = Object.assign({ name: '', role: '' }, out.actingAs || {});
+  out.users = Array.isArray(out.users) ? out.users : [];
+  out.print = Object.assign({ letterhead: false, letterheadOffsetMm: 35, watermark: 'auto' }, out.print || {});
+  out.language = ['en', 'both', 'hi', 'mr', 'both-mr'].includes(out.language) ? out.language : 'en';
   return out;
 }
 
@@ -213,7 +281,7 @@ async function getSettings() {
   if (MEM) return normaliseSettings(MEM.settings);
   try {
     const s = await tx('kv', 'readonly');
-    return normaliseSettings(await req(s.get('settings')));
+    return normaliseSettings(await unwrap(await req(s.get('settings'))));
   } catch (e) { mem().settings = mem().settings || null; return normaliseSettings(mem().settings); }
 }
 
@@ -222,7 +290,7 @@ async function saveSettings(settings) {
   if (MEM) { mem().settings = clean; return settings; }
   try {
     const s = await tx('kv', 'readwrite');
-    await req(s.put(clean, 'settings'));
+    await req(s.put(await wrap(clean), 'settings'));
     return settings;
   } catch (e) { STORAGE_MODE = 'memory'; mem().settings = clean; throw new Error('Storage is unavailable — this change is kept in memory only and will be lost when the tab closes.'); }
 }
@@ -232,7 +300,9 @@ async function listDocs() {
   try {
     const s = await tx('docs', 'readonly');
     const all = (await req(s.getAll())) || [];
-    return all.filter(isDoc).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    const out = [];
+    for (const r of all) { const d = await unwrap(r); if (isDoc(d)) out.push(d); }
+    return out.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
   } catch (e) { return mem().docs.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)); }
 }
 
@@ -246,7 +316,7 @@ async function getDoc(id) {
   if (MEM) return mem().docs.find(d => d.id === id) || null;
   try {
     const s = await tx('docs', 'readonly');
-    const d = await req(s.get(id));
+    const d = await unwrap(await req(s.get(id)));
     return isDoc(d) ? d : null;
   } catch (e) { return mem().docs.find(d => d.id === id) || null; }
 }
@@ -257,9 +327,17 @@ async function putDoc(doc) {
   if (MEM) { const i = mem().docs.findIndex(d => d.id === doc.id); if (i >= 0) mem().docs[i] = clean; else mem().docs.push(clean); return doc; }
   try {
     const s = await tx('docs', 'readwrite');
-    await req(s.put(clean));
+    // the store's key path is `id`, so an encrypted record keeps it outside the envelope
+    const rec = SKEY ? { id: clean.id, __enc: await encryptJSON(SKEY, clean) } : clean;
+    await req(s.put(rec));
     return doc;
-  } catch (e) { STORAGE_MODE = 'memory'; const i = mem().docs.findIndex(d => d.id === doc.id); if (i >= 0) mem().docs[i] = clean; else mem().docs.push(clean); throw new Error('Storage is unavailable — this document is kept in memory only.'); }
+  } catch (e) {
+    if (e && (e.name === 'DataError' || e.name === 'DataCloneError' || e.name === 'ConstraintError')) throw e;
+    STORAGE_MODE = 'memory';
+    const i = mem().docs.findIndex(d => d.id === doc.id);
+    if (i >= 0) mem().docs[i] = clean; else mem().docs.push(clean);
+    throw new Error('Storage is unavailable — this document is kept in memory only.');
+  }
 }
 
 async function delDoc(id) {
@@ -280,13 +358,16 @@ function auditPayload(e) {
 }
 async function auditHash(entry) { return sha256(auditPayload(entry)); }
 
+let ACTOR = '';
+function setActor(name) { ACTOR = name || ''; }
+
 async function audit(action, target, detail) {
   const prev = MEM
     ? (mem().audit.length ? mem().audit[mem().audit.length - 1].hash : '0'.repeat(64))
     : await (async () => { try { const s = await tx('audit', 'readonly'); const all = (await req(s.getAll())) || []; return all.length ? all[all.length - 1].hash : '0'.repeat(64); } catch (e) { return '0'.repeat(64); } })();
   const entry = {
     at: Date.now(), action, target: target || '', detail: detail || '',
-    actor: (typeof localStorage !== 'undefined' && localStorage.getItem('abhilekh.actor')) || 'local user', prev
+    actor: ACTOR || 'local user', prev
   };
   entry.hash = await auditHash(entry);
   if (MEM) { mem().audit.push(entry); return entry; }
@@ -312,10 +393,232 @@ async function verifyChain(entries) {
   return { ok: true, count: all.length };
 }
 
+/* ---------------------------------------------------------------- people & roles */
+// The brief asks for four roles. There is no server, so this is honest about what
+// it is: a local gate that keeps a viewer from editing and records who did what.
+// It is not a defence against someone with the machine and the developer tools —
+// that is stated in the README and in Settings → Users.
+const ROLE_PERMS = {
+  admin: ['read', 'edit', 'transition', 'publish', 'settings', 'delete', 'export'],
+  qm: ['read', 'edit', 'transition', 'publish', 'export'],
+  dept_head: ['read', 'edit', 'transition', 'export'],
+  viewer: ['read', 'export']
+};
+
+const ROLE_LABEL = { admin: 'Admin', qm: 'Quality Manager', dept_head: 'Department Head', viewer: 'Viewer' };
+
+let SESSION = null;   // { id, name, role }
+
+function permsFor(role) { return ROLE_PERMS[role] || ROLE_PERMS.viewer; }
+function can(perm) {
+  if (!SESSION) return true;                     // no users set up: single-user mode
+  return permsFor(SESSION.role).indexOf(perm) !== -1;
+}
+
+// A department head may only change documents belonging to their own department.
+// A document with no department set belongs to nobody in particular, so it is left
+// open rather than silently locked away from everyone.
+function canEditDoc(doc) {
+  if (!can('edit')) return false;
+  if (!SESSION || SESSION.role !== 'dept_head') return true;
+  const mine = String(SESSION.department || '').trim().toLowerCase();
+  if (!mine) return true;                        // a head with no department is unscoped
+  const theirs = String((doc.meta && doc.meta.department) || '').trim().toLowerCase();
+  if (!theirs) return true;
+  return mine === theirs;
+}
+
+function docLockReason(doc) {
+  if (!can('edit')) return 'Your role is ' + roleLabel(SESSION ? SESSION.role : 'viewer') + '; it cannot edit documents.';
+  if (!canEditDoc(doc)) return 'This document belongs to ' + ((doc.meta && doc.meta.department) || 'another department') + '; you are in ' + (SESSION.department || 'no department') + '.';
+  return '';
+}
+function roleLabel(role) { return ROLE_LABEL[role] || role; }
+
+async function hashPin(pin, salt) {
+  const enc = new TextEncoder();
+  const data = enc.encode(salt + ':' + String(pin));
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  return b64FromBytes(buf);
+}
+
+async function addUser(user) {
+  const s = await getSettings();
+  s.users = s.users || [];
+  const salt = newSalt().slice(0, 12);
+  const rec = {
+    id: uid(),
+    name: String(user.name || '').trim(),
+    role: ROLE_PERMS[user.role] ? user.role : 'viewer',
+    department: user.department || '',
+    salt,
+    pin: user.pin ? await hashPin(user.pin, salt) : ''
+  };
+  s.users.push(rec);
+  await saveSettings(s);
+  await audit('user.add', rec.id, rec.name + ' as ' + roleLabel(rec.role));
+  return rec;
+}
+
+async function removeUser(id) {
+  const s = await getSettings();
+  s.users = (s.users || []).filter(u => u.id !== id);
+  await saveSettings(s);
+  await audit('user.remove', id, '');
+}
+
+async function signIn(name, pin) {
+  const s = await getSettings();
+  const user = (s.users || []).find(u => u.name.toLowerCase() === String(name || '').trim().toLowerCase());
+  if (!user) throw new Error('No user with that name.');
+  if (user.pin) {
+    const ok = await hashPin(pin || '', user.salt);
+    if (ok !== user.pin) throw new Error('That PIN does not match.');
+  }
+  SESSION = { id: user.id, name: user.name, role: user.role, department: user.department || '' };
+  setActor(user.name);
+  await audit('sign.in', user.id, user.name + ' (' + roleLabel(user.role) + ')');
+  return SESSION;
+}
+
+function signOut() { SESSION = null; setActor(''); }
+function currentUser() { return SESSION; }
+
+/* ---------------------------------------------------------------- overrides */
+// The admin editor writes overrides rather than editing the shipped packs, so an
+// upgrade can replace a pack without wiping local changes, and "reset" always has
+// something to go back to.
+async function getOverrides() {
+  if (MEM) return mem().overrides || {};
+  try { const s = await tx('kv', 'readonly'); return (await req(s.get('packOverrides'))) || {}; }
+  catch (e) { return (mem().overrides) || {}; }
+}
+
+async function saveOverrides(all) {
+  if (MEM) { mem().overrides = all; return all; }
+  try { const s = await tx('kv', 'readwrite'); await req(s.put(plain(all), 'packOverrides')); }
+  catch (e) { mem().overrides = all; }
+  return all;
+}
+
+async function saveTemplateOverride(packId, template) {
+  const all = await getOverrides();
+  all[packId] = all[packId] || { replaced: {}, added: [] };
+  // Look at the shipped packs as loaded from the scripts, not at the module cache:
+  // the cache is empty until something asks for it, and a save must not depend on
+  // what happens to have been opened first.
+  const g = typeof self !== 'undefined' ? self : (typeof window !== 'undefined' ? window : {});
+  const shipped = (g.ABHILEKH_PACKS || []).find(p => p.id === packId)
+    || PACKS.find(p => p.id === packId)
+    || { templates: [] };
+  const exists = (shipped.templates || []).some(t => t.id === template.id)
+    || (all[packId].added || []).some(t => t.id === template.id);
+  if (exists) all[packId].replaced[template.id] = JSON.parse(JSON.stringify(template));
+  else {
+    all[packId].added = (all[packId].added || []).filter(t => t.id !== template.id).concat([JSON.parse(JSON.stringify(template))]);
+  }
+  return saveOverrides(all);
+}
+
+async function clearTemplateOverride(packId, templateId) {
+  const all = await getOverrides();
+  if (all[packId]) {
+    delete all[packId].replaced[templateId];
+    all[packId].added = (all[packId].added || []).filter(t => t.id !== templateId);
+  }
+  return saveOverrides(all);
+}
+
+function applyOverrides(packs, overrides) {
+  return packs.map(pk => {
+    const ov = overrides && overrides[pk.id];
+    if (!ov) return pk;
+    const replaced = ov.replaced || {};
+    const added = ov.added || [];
+    const templates = pk.templates.map(t => (replaced[t.id] ? JSON.parse(JSON.stringify(replaced[t.id])) : t));
+    added.forEach(a => { if (!templates.some(t => t.id === a.id)) templates.push(JSON.parse(JSON.stringify(a))); });
+    return Object.assign({}, pk, { templates });
+  });
+}
+
+/* ---------------------------------------------------------------- passphrase */
+async function encMeta() {
+  if (ENC_META) return ENC_META;
+  try { const s = await tx('kv', 'readonly'); ENC_META = (await req(s.get('enc'))) || null; }
+  catch (e) { ENC_META = null; }
+  return ENC_META;
+}
+
+async function unlockWith(passphrase) {
+  const meta = await encMeta();
+  if (!meta) return false;
+  const key = await deriveKey(passphrase, meta.salt, meta.iter);
+  let probe;
+  try {
+    probe = await decryptJSON(key, meta.check);
+  } catch (e) {
+    // AES-GCM fails closed on the wrong key, and the browser's own message is empty
+    throw new Error('That passphrase does not open this data.');
+  }
+  if (!probe || probe.ok !== true) throw new Error('That passphrase does not open this data.');
+  SKEY = key;
+  return true;
+}
+
+async function setPassphrase(passphrase) {
+  if (isLocked()) throw new Error('Unlock the existing passphrase first.');
+  const salt = newSalt();
+  const key = await deriveKey(passphrase, salt, PBKDF2_ITER);
+  const oldKey = SKEY;
+
+  // everything already stored, read while it is still readable
+  const settings = await getSettings();
+  const docs = await listDocs();
+
+  SKEY = key;
+  const meta = { salt, iter: PBKDF2_ITER, check: await encryptJSON(key, { ok: true }) };
+  try {
+    const s = await tx('kv', 'readwrite');
+    await req(s.put(meta, 'enc'));
+  } catch (e) { ENC_META = meta; }
+  ENC_META = meta;
+
+  await saveSettings(settings);
+  for (const d of docs) await putDoc(d);
+  return { docs: docs.length };
+}
+
+async function clearPassphrase() {
+  if (isLocked()) throw new Error('Unlock first.');
+  const settings = await getSettings();
+  const docs = await listDocs();
+  SKEY = null;
+  ENC_META = null;
+  try { const s = await tx('kv', 'readwrite'); await req(s.delete('enc')); } catch (e) {}
+  await saveSettings(settings);
+  for (const d of docs) await putDoc(d);
+  return { docs: docs.length };
+}
+
 /* ---------------------------------------------------------------- backup */
 async function exportAll() {
   const [settings, docs, log] = await Promise.all([getSettings(), listDocs(), auditLog()]);
-  return { app: 'abhilekh', version: 1, exportedAt: new Date().toISOString(), settings, docs, audit: log };
+  const payload = { app: 'abhilekh', version: 1, exportedAt: new Date().toISOString(), settings, docs, audit: log };
+  // Remember that a backup happened, so the app can nag before the only copy is lost.
+  try {
+    settings.backupAt = Date.now();
+    await saveSettings(settings);
+    await audit('backup', '', docs.length + ' documents');
+  } catch (e) { /* a failed stamp must not stop the download */ }
+  return payload;
+}
+
+function backupDue(settings, docCount) {
+  if (!docCount) return { due: false, reason: 'nothing to lose yet' };
+  const at = (settings && settings.backupAt) || 0;
+  if (!at) return { due: true, days: null, reason: 'never backed up' };
+  const days = Math.floor((Date.now() - at) / 86400000);
+  return { due: days >= 7, days, reason: days >= 7 ? 'last backup ' + days + ' days ago' : 'backed up ' + days + ' day(s) ago' };
 }
 
 function validateBackup(payload) {
@@ -337,15 +640,30 @@ async function importAll(payload, mode) {
     }
   }
   await saveSettings(payload.settings);
-  let n = 0, skipped = 0;
+  let n = 0, skipped = 0, renumbered = 0;
+  const existing = await listDocs();
+  const clashes = findIdCollisions(payload.docs || [], existing);
+  const taken = new Set(existing.map(d => d.meta && d.meta.document_id).filter(Boolean));
+  const clashIds = new Set(clashes.map(c => c.incoming.id));
+  if (clashIds.size) {
+    const doFix = (mode === 'renumber');
+    if (doFix) {
+      let seq = 1;
+      for (const d of payload.docs) {
+        if (!clashIds.has(d.id)) continue;
+        renumber(d, taken, ++seq);
+        renumbered++;
+      }
+    }
+  }
   for (const d of payload.docs || []) {
     if (!isDoc(d)) { skipped++; continue; }
     await putDoc(d); n++;
   }
   if (!MEM) { try { const as = await tx('audit', 'readwrite'); for (const e of payload.audit || []) { const { id, ...rest } = e; await req(as.add(rest)); } } catch (e) {} }
   else { for (const e of payload.audit || []) mem().audit.push(e); }
-  await audit('import', '', `${n} documents imported (${mode}), ${skipped} skipped`);
-  return { imported: n, skipped };
+  await audit('import', '', `${n} documents imported (${mode}), ${skipped} skipped, ${renumbered} renumbered`);
+  return { imported: n, skipped, clashes: clashes.length, renumbered };
 }
 
 
@@ -404,6 +722,13 @@ function buildDocNodes(doc, settings) {
   const map = buildTokenMap(settings, doc);
   const missing = new Set();
   const nodes = [];
+  // English primary, Hindi beneath, or Hindi alone. A block without Hindi falls
+  // back to English and says so, rather than printing a silent gap.
+  const lang = (settings && settings.language) || 'en';
+  // which second language is in play: Hindi by default, Marathi when asked for
+  const second = (lang === 'mr' || lang === 'both-mr') ? 'mr' : 'hi';
+  const hi = (b, key) => b[key + '_' + second] || b[key + '_hi'] || '';
+  const missingHi = new Set();
 
   const tx = (s) => {
     const r = resolve(s, map);
@@ -413,21 +738,43 @@ function buildDocNodes(doc, settings) {
 
   for (const b of doc.blocks || []) {
     if (b.type === 'h2') {
-      const t = tx(b.text);
-      if (!t.trim()) continue;
-      const h = el('h2', '', t);
+      const en = tx(b.text);
+      const hn = tx(hi(b, 'text'));
+      if (!en.trim() && !hn.trim()) continue;
+      if ((lang === 'hi' || lang === 'mr') && hn.trim()) {
+        const h = el('h2', 'hi', hn); h.dataset.keep = 'next'; nodes.push(h);
+        continue;
+      }
+      if (!en.trim()) continue;
+      const h = el('h2', '', en);
       h.dataset.keep = 'next';
       nodes.push(h);
+      if ((lang === 'both' || lang === 'both-mr') && hn.trim()) nodes.push(el('h2', 'hi', hn));
     } else if (b.type === 'p') {
-      const t = tx(b.text);
-      if (!t.trim()) continue;
-      nodes.push(el('p', '', t));
+      const en = tx(b.text);
+      const hn = tx(hi(b, 'text'));
+      if ((lang === 'hi' || lang === 'mr') && hn.trim()) { nodes.push(el('p', 'hi', hn)); continue; }
+      if (!en.trim()) continue;
+      nodes.push(el('p', '', en));
+      if ((lang === 'both' || lang === 'both-mr') && hn.trim()) nodes.push(el('p', 'hi', hn));
     } else if (b.type === 'list') {
-      const items = (b.items || []).map(i => tx(i)).filter(i => i.trim());
-      if (!items.length) continue;
+      const itemsEn = (b.items || []).map(i => tx(i)).filter(i => i.trim());
+      const itemsHi = (b['items_' + second] || b.items_hi || []).map(i => tx(i)).filter(i => i.trim());
+      if ((lang === 'hi' || lang === 'mr') && itemsHi.length) {
+        const ul = el('ul', 'hi');
+        itemsHi.forEach(i => ul.appendChild(el('li', '', i)));
+        nodes.push(ul);
+        continue;
+      }
+      if (!itemsEn.length) continue;
       const ul = el('ul');
-      items.forEach(i => ul.appendChild(el('li', '', i)));
+      itemsEn.forEach(i => ul.appendChild(el('li', '', i)));
       nodes.push(ul);
+      if ((lang === 'both' || lang === 'both-mr') && itemsHi.length) {
+        const ul2 = el('ul', 'hi');
+        itemsHi.forEach(i => ul2.appendChild(el('li', '', i)));
+        nodes.push(ul2);
+      }
     } else if (b.type === 'evidence') {
       const t = tx(b.text);
       if (!t.trim()) continue;
@@ -462,8 +809,17 @@ function buildDocNodes(doc, settings) {
     }
   }
 
+  if (lang !== 'en') {
+    (doc.blocks || []).forEach((b, i) => {
+      if (b.type === 'table') return;
+      const hasHi = (b['text_' + second] && String(b['text_' + second]).trim()) || (b['items_' + second] && b['items_' + second].length);
+      const hasEn = (b.text && String(b.text).trim()) || (b.items && b.items.length);
+      if (hasEn && !hasHi) missingHi.add(i);
+    });
+  }
+
   nodes.push(buildSignatureBlock(doc, settings, tx));
-  return { nodes, missing: [...missing] };
+  return { nodes, missing: [...missing], missingHi: [...missingHi] };
 }
 
 function buildSignatureBlock(doc, settings, tx) {
@@ -628,13 +984,31 @@ function paginate(nodes, root, opts) {
   return pages;
 }
 
+function packLabel(doc) {
+  const g = typeof self !== 'undefined' ? self : (typeof window !== 'undefined' ? window : {});
+  const packs = (g.ABHILEKH_PACKS || []).concat(PACKS || []);
+  const pk = packs.find(p => p && p.id === (doc && doc.packId));
+  return (pk && (pk.short || pk.name)) || '';
+}
+
 function paintChrome(page, n, total) {
-  const doc = page.__doc;
   const hd = page.querySelector('.pg-hd');
   const ft = page.querySelector('.pg-ft');
-  const d = window.__abhilekh_ctx;
+  const g = typeof self !== 'undefined' ? self : (typeof window !== 'undefined' ? window : {});
+  const d = g.__abhilekh_ctx;
   if (!d) return;
   const { settings, doc: docu } = d;
+
+  // Print-on-letterhead: the stationery already carries the logo and name, so the
+  // page drops them and starts lower down. The controlled-copy watermark is drawn
+  // on anything that has not been published, and clears itself when it is.
+  const pr = settings.print || {};
+  page.classList.toggle('letterhead', !!pr.letterhead);
+  if (pr.letterhead) page.style.setProperty('--lh-offset', (Number(pr.letterheadOffsetMm) || 0) + 'mm');
+  const wm = pr.watermark === 'off' ? false
+    : pr.watermark === 'on' ? true
+    : docState(docu) !== 'published';
+  page.classList.toggle('wm', wm);
   const h = settings.hospital || {};
   const m = docu.meta || {};
 
@@ -658,7 +1032,10 @@ function paintChrome(page, n, total) {
     img.src = h.accLogo; img.alt = '';
     right.appendChild(img);
   }
-  right.appendChild(el('div', 'hacc', h.accNo ? `Accredited by ${h.standardLabel || 'NABH'}\n${h.accNo}` : (h.standardLabel || '')));
+  // the label names the standard this document answers to, not whatever was typed
+  // into the hospital profile, so an AYUSH document never prints "NCH"
+  const label = packLabel(docu) || h.standardLabel || 'NABH';
+  right.appendChild(el('div', 'hacc', h.accNo ? `Accredited by ${label}\n${h.accNo}` : label));
 
   ft.querySelector('.l').textContent = `${m.document_id || ''}  ·  v${m.version || '1.0'}`;
   ft.querySelector('.c').textContent = `Page ${n} of ${total}`;
@@ -753,6 +1130,8 @@ async function loadPacks() {
   });
   if (!PACKS.length) throw new Error('The document packs are malformed — ' + bad.join('; '));
   if (bad.length) console.warn('Skipped malformed packs:', bad.join('; '));
+  const ov = await getOverrides();
+  if (ov && Object.keys(ov).length) PACKS = applyOverrides(PACKS, ov);
   return PACKS;
 }
 
@@ -761,7 +1140,6 @@ async function loadPack() {
   return all[0];
 }
 
-const STATE_LABEL = { draft: 'Draft', final: 'Finalised' };
 
 // ------------------------------------------------------------------ home
 async function renderHome(main) {
@@ -772,6 +1150,36 @@ async function renderHome(main) {
   main.appendChild(h('div', { class: 'row between', style: 'margin-bottom:16px' }, [
     h('div', {}, h('h1', {}, 'Abhilekh'), h('p', { class: 'small', style: 'margin:0' }, 'Accreditation documents, written once and reused.'))
   ]));
+
+  const prog = setupProgress(settings, docs);
+  if (!prog.complete) {
+    const next = ['', 'the hospital', 'who signs', 'the standard'][prog.step] || '';
+    main.appendChild(h('div', { class: 'card', style: 'border-color:#e7c7a8;background:#fffaf4' },
+      h('h2', { style: 'margin-bottom:4px' }, prog.step === 1 ? 'Start here' : 'Next: ' + next),
+      h('p', { class: 'small', style: 'margin:0 0 10px' },
+        prog.step === 1 ? 'Three short steps and you can print your first document.'
+          : 'You are part-way through setup. Pick up where you left off.'),
+      h('a', { class: 'btn primary', href: '#/start' }, prog.step === 1 ? 'Set up Abhilekh' : 'Continue setup')));
+  }
+
+  const bk = backupDue(settings, docs.length);
+  if (bk.due) {
+    main.appendChild(h('div', { class: 'card', style: 'border-color:#e7c7a8;background:#fffaf4' },
+      h('h2', { style: 'margin-bottom:4px' }, 'Back this up'),
+      h('p', { class: 'small', style: 'margin:0 0 10px' }, bk.reason + '. Everything lives in this browser; clearing site data deletes it, and there is no server to recover from.'),
+      h('div', { class: 'row' },
+        h('button', {
+          class: 'btn primary',
+          onclick: async () => {
+            const data = await exportAll();
+            const g = typeof self !== 'undefined' ? self : window;
+            g.Export.save('abhilekh-backup-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(data, null, 1), 'application/json');
+            toast('Backup downloaded');
+            renderHome(document.getElementById('app'));
+          }
+        }, 'Download backup'),
+        h('a', { class: 'btn sm', href: '#/settings' }, 'Open settings'))));
+  }
 
   if (storageMode() === 'memory') {
     main.appendChild(h('div', { class: 'card', style: 'border-color:#d9b3a3;background:#fdf1ea' },
@@ -811,9 +1219,47 @@ async function renderHome(main) {
         h('div', {}, h('strong', {}, l.type || 'Licence'), ` — ${l.number || ''} · expires ${fmtDate(l.expiry)}`)))));
   }
 
+  const searchInput = h('input', { type: 'text', placeholder: 'Search everything written — titles, people, table cells…', style: 'margin-bottom:10px' });
+  const searchOut = h('div');
+  main.appendChild(searchInput);
+  main.appendChild(searchOut);
+
+  searchInput.addEventListener('input', () => {
+    const q = searchInput.value.trim();
+    searchOut.innerHTML = '';
+    if (!q) return;
+    const r = searchDocs(docs, q);
+    if (!r.hits.length) {
+      searchOut.appendChild(h('div', { class: 'card' }, h('p', { class: 'small', style: 'margin:0' },
+        'Nothing matches in ' + r.scanned + ' document' + (r.scanned === 1 ? '' : 's') + '.')));
+      return;
+    }
+    const card = h('div', { class: 'card' });
+    card.appendChild(h('div', { class: 'small', style: 'margin-bottom:8px' }, r.hits.length + ' of ' + r.scanned + ' documents match'));
+    r.hits.slice(0, 25).forEach(hit => {
+      card.appendChild(h('a', { class: 'check', href: `#/doc/${hit.doc.id}`, style: 'text-decoration:none;color:inherit;display:flex' },
+        h('div', { style: 'min-width:0' },
+          h('div', { style: 'font-weight:600' }, hit.doc.title),
+          h('div', { class: 'small' }, (hit.doc.meta.document_id || '') + ' · ' + hit.snippet))));
+    });
+    searchOut.appendChild(card);
+  });
+
   main.appendChild(h('div', { class: 'row between', style: 'margin:20px 0 10px' },
     h('h2', { style: 'margin:0' }, 'Recent documents'),
-    h('a', { class: 'btn', href: '#/library' }, 'New from library')));
+    h('div', { class: 'row' },
+      h('button', {
+        class: 'btn sm',
+        onclick: () => {
+          try {
+            const ics = buildICS(docs, settings);
+            const g = typeof self !== 'undefined' ? self : window;
+            g.Export.save('abhilekh-reminders.ics', ics, 'text/calendar');
+            toast('Calendar file written');
+          } catch (e) { alert(e.message); }
+        }
+      }, 'Reminders (.ics)'),
+      h('a', { class: 'btn sm', href: '#/library' }, 'New from library'))));
 
   if (!docs.length) {
     main.appendChild(h('div', { class: 'card empty' },
@@ -828,7 +1274,9 @@ async function renderHome(main) {
 }
 
 function docRow(d) {
-  const pill = h('span', { class: `pill ${d.state === 'final' ? 'final' : 'draft'}` }, STATE_LABEL[d.state] || 'Draft');
+  const st = docState(d);
+  const cls = st === 'published' ? 'final' : (st === 'draft' ? 'draft' : 'warn');
+  const pill = h('span', { class: `pill ${cls}` }, stateLabel(d));
   return h('a', { class: 'card tight row between', href: `#/doc/${d.id}`, style: 'text-decoration:none;color:inherit;margin:0' },
     h('div', { style: 'min-width:0' },
       h('div', { style: 'font-weight:600' }, d.title),
@@ -836,16 +1284,104 @@ function docRow(d) {
     pill);
 }
 
+// ------------------------------------------------------------------ compare
+async function previousVersions(doc) {
+  const all = await listDocs();
+  return all
+    .filter(d => d.id !== doc.id && d.templateId === doc.templateId && d.packId === doc.packId)
+    .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+}
+
+async function renderDiff(main, id) {
+  const [doc, s] = await Promise.all([getDoc(id), getSettings()]);
+  if (!doc) { main.innerHTML = '<div class="card empty"><h3>Document not found</h3></div>'; return; }
+  const others = await previousVersions(doc);
+
+  main.innerHTML = '';
+  main.appendChild(h('div', { class: 'row between', style: 'margin-bottom:12px' },
+    h('div', {},
+      h('h1', { style: 'margin:0;font-size:1.2rem' }, 'Compare versions'),
+      h('div', { class: 'small' }, doc.title + ' · ' + (doc.meta.document_id || ''))),
+    h('a', { class: 'btn sm', href: `#/doc/${doc.id}` }, 'Back to the document')));
+
+  if (!others.length) {
+    main.appendChild(h('div', { class: 'card empty' },
+      h('h3', {}, 'Nothing to compare with'),
+      h('p', {}, 'This is the only version of this template on this device. Duplicate the document to make a second version, and the two can be compared here before approval.')));
+    return;
+  }
+
+  const sel = h('select', { style: 'max-width:420px;margin-bottom:14px' });
+  others.forEach(o => sel.appendChild(h('option', { value: o.id },
+    (o.meta.document_id || o.id) + ' · v' + (o.meta.version || '?') + ' · ' + (STATE_LABEL[docState(o)] || '') + ' · ' + new Date(o.updatedAt).toLocaleDateString('en-IN'))));
+  main.appendChild(h('label', { class: 'field' }, h('span', {}, 'Compare this document against'), sel));
+
+  const out = h('div');
+  main.appendChild(out);
+
+  const draw = async () => {
+    const other = await getDoc(sel.value);
+    const rows = diffDocs(other, doc);
+    out.innerHTML = '';
+    if (!rows.length) {
+      out.appendChild(h('div', { class: 'card empty' }, h('p', {}, 'The two versions are identical.')));
+      return;
+    }
+    const card = h('div', { class: 'card' });
+    card.appendChild(h('h2', {}, rows.length + ' difference' + (rows.length === 1 ? '' : 's')));
+    card.appendChild(h('p', { class: 'small' }, 'Left is the older version, right is this one.'));
+
+    rows.forEach(r => {
+      const row = h('div', { style: 'border-top:1px solid var(--line-2);padding:10px 0' });
+      if (r.kind === 'meta') {
+        row.appendChild(h('div', { class: 'small', style: 'font-weight:700;color:var(--accent-dk)' }, r.label));
+        row.appendChild(h('div', { class: 'small' }, h('span', { style: 'color:var(--warn)' }, r.old || '(blank)')));
+        row.appendChild(h('div', { class: 'small' }, h('span', { style: 'color:var(--ok)' }, r.new || '(blank)')));
+      } else if (r.kind === 'added') {
+        row.appendChild(h('div', { class: 'small', style: 'color:var(--ok);font-weight:700' }, 'Added'));
+        row.appendChild(h('div', { class: 'small', style: 'white-space:pre-wrap' }, r.text));
+      } else if (r.kind === 'removed') {
+        row.appendChild(h('div', { class: 'small', style: 'color:var(--warn);font-weight:700' }, 'Removed'));
+        row.appendChild(h('div', { class: 'small', style: 'white-space:pre-wrap;text-decoration:line-through;opacity:.8' }, r.text));
+      } else if (r.kind === 'replaced') {
+        row.appendChild(h('div', { class: 'small', style: 'color:var(--warn);font-weight:700' }, 'Block replaced (' + r.oldType + ' → ' + r.newType + ')'));
+        row.appendChild(h('div', { class: 'small', style: 'white-space:pre-wrap;text-decoration:line-through;opacity:.8' }, r.old));
+        row.appendChild(h('div', { class: 'small', style: 'white-space:pre-wrap;color:var(--ok)' }, r.new));
+      } else {
+        row.appendChild(h('div', { class: 'small', style: 'font-weight:700;color:var(--accent-dk)' }, 'Changed'));
+        const d = r.diff;
+        row.appendChild(h('div', { class: 'small', style: 'white-space:pre-wrap' },
+          h('span', {}, d.prefix),
+          h('span', { style: 'background:#fdf1ea;color:var(--warn);text-decoration:line-through' }, d.oldMid),
+          h('span', { style: 'background:#eaf5ee;color:var(--ok);font-weight:600' }, d.newMid),
+          h('span', {}, d.suffix)));
+      }
+      card.appendChild(row);
+    });
+    out.appendChild(card);
+  };
+
+  sel.addEventListener('change', draw);
+  await draw();
+}
+
 // ------------------------------------------------------------------ settings
 async function renderSettings(main) {
   const s = await getSettings();
+  if (!can('settings')) {
+    main.innerHTML = '';
+    main.appendChild(h('div', { class: 'card empty' },
+      h('h2', {}, 'Settings'),
+      h('p', {}, 'Your role is ' + roleLabel(SESSION ? SESSION.role : 'viewer') + '. Master settings are kept by an Admin.')));
+    return;
+  }
   main.innerHTML = '';
   main.appendChild(h('h1', {}, 'Master settings'));
   main.appendChild(h('p', { class: 'small' }, 'Fill once. Every document, signature block and register pulls from here.'));
 
   const tabs = h('div', { class: 'filters' });
   const body = h('div');
-  const sections = ['Hospital', 'People', 'Departments', 'Committees', 'Licences', 'Data'];
+  const sections = ['Hospital', 'People', 'Departments', 'Committees', 'Licences', 'Users', 'Templates', 'Data'];
   let active = 'Hospital';
   const draw = () => {
     tabs.innerHTML = '';
@@ -860,8 +1396,171 @@ async function renderSettings(main) {
   main.appendChild(tabs);
   main.appendChild(body);
 
-  settingsSaver = async () => { await saveSettings(s); };
+  settingsSaver = async () => { await saveSettings(s); setActor((s.actingAs || {}).name); };
   window.__settingsDraft = s;
+}
+
+function templateEditor(s) {
+  const card = h('div', { class: 'card' });
+  card.appendChild(h('h2', {}, 'Templates'));
+  card.appendChild(h('p', { class: 'small' }, 'Add a document type, change an outline or fix a code without touching the code. Changes are stored on this device as overrides and survive an update to the shipped pack; Reset puts the shipped version back.'));
+
+  let pack = null, template = null;
+  const packSel = h('select', { style: 'min-width:240px' });
+  const tplSel = h('select', { style: 'min-width:240px;margin-left:8px' });
+  const body = h('div');
+  const bulk = h('button', { class: 'btn primary', style: 'margin-left:auto', onclick: async () => {
+    const missing = pack.templates.filter(t => !docs.some(d => d.packId === pack.id && d.templateId === t.id));
+    if (!missing.length) { alert('Every document in this pack already exists.'); return; }
+    const coreOnly = confirm('Create ' + missing.length + ' document' + (missing.length === 1 ? '' : 's') + ' for "' + pack.name + '"?\n\nOK = all of them.\nCancel = only the Core ones.');
+    const list = coreOnly ? missing : missing.filter(t => t.core);
+    const n = coreOnly ? missing.length : list.length;
+    if (!n) { alert('No Core documents are missing.'); return; }
+    if (!confirm('This will create ' + n + ' draft document' + (n === 1 ? '' : 's') + '. Continue?')) return;
+    const r = await createPackDocuments(pack, s, { coreOnly });
+    toast('Created ' + r.made + ', skipped ' + r.skipped);
+    location.hash = '#/';
+  } }, 'Create the whole set');
+
+  const bar = h('div', { class: 'filters' });
+
+  const load = async () => {
+    const packs = await loadPacks();
+    packSel.innerHTML = '';
+    packs.forEach(pk => packSel.appendChild(h('option', { value: pk.id }, pk.name)));
+    pack = packs[0];
+    paintTemplates();
+  };
+
+  const paintTemplates = () => {
+    tplSel.innerHTML = '';
+    pack.templates.forEach(t => tplSel.appendChild(h('option', { value: t.id }, t.title + ' · ' + t.code)));
+    template = pack.templates[0];
+    paintEditor();
+  };
+
+  const paintEditor = () => {
+    body.innerHTML = '';
+    if (!template) return;
+    const ovs = h('div');
+    const f = h('div', { class: 'grid' });
+    const mk = (label, key, type = 'text') => {
+      const inp = h('input', { type, value: template[key] || '' });
+      inp.addEventListener('input', () => { template[key] = inp.value; });
+      return h('label', { class: 'field', style: 'margin:0' }, h('span', {}, label), inp);
+    };
+    f.appendChild(mk('Title', 'title'));
+    f.appendChild(mk('Code', 'code'));
+    f.appendChild(mk('Category', 'category'));
+    f.appendChild(mk('Chapter', 'chapter'));
+    body.appendChild(f);
+    const sum = h('textarea', { style: 'margin-top:10px;min-height:60px' });
+    sum.value = template.summary || '';
+    sum.addEventListener('input', () => { template.summary = sum.value; });
+    body.appendChild(h('label', { class: 'field' }, h('span', {}, 'Summary'), sum));
+
+    body.appendChild(h('h3', { style: 'margin-top:16px' }, 'Blocks'));
+    const list = h('div', { class: 'stack' });
+    (template.blocks || []).forEach((b, i) => {
+      const row = h('div', { class: 'card tight' });
+      const head = h('div', { class: 'row between' },
+        h('span', { class: 'pill' }, b.type),
+        h('div', { class: 'row' },
+          h('button', { class: 'btn sm', onclick: () => { if (i === 0) return; const t = template.blocks; [t[i-1], t[i]] = [t[i], t[i-1]]; paintEditor(); } }, '↑'),
+          h('button', { class: 'btn sm', onclick: () => { const t = template.blocks; if (i === t.length - 1) return; [t[i+1], t[i]] = [t[i], t[i+1]]; paintEditor(); } }, '↓'),
+          h('button', { class: 'btn sm danger', onclick: () => { template.blocks.splice(i, 1); paintEditor(); } }, 'Remove')));
+      row.appendChild(head);
+      if (b.type === 'table') {
+        const colsInp = h('input', { type: 'text', value: (b.cols || []).join(' | ') });
+        colsInp.addEventListener('input', () => { b.cols = colsInp.value.split('|').map(x => x.trim()).filter(Boolean); });
+        row.appendChild(h('label', { class: 'field', style: 'margin:8px 0 0' }, h('span', {}, 'Columns, separated by |'), colsInp));
+        const rowsInp = h('textarea', { style: 'min-height:70px' });
+        rowsInp.value = (b.rows || []).map(r => (r || []).join(' | ')).join('\n');
+        rowsInp.addEventListener('input', () => {
+          b.rows = rowsInp.value.split('\n').filter(l => l.trim()).map(l => l.split('|').map(x => x.trim()));
+        });
+        row.appendChild(h('label', { class: 'field', style: 'margin:8px 0 0' }, h('span', {}, 'Rows, one per line, cells separated by |'), rowsInp));
+      } else if (b.type === 'list') {
+        const items = h('textarea', { style: 'min-height:70px' });
+        items.value = (b.items || []).join('\n');
+        items.addEventListener('input', () => { b.items = items.value.split('\n').filter(x => x.trim()); });
+        row.appendChild(h('label', { class: 'field', style: 'margin:8px 0 0' }, h('span', {}, 'Items, one per line'), items));
+      } else {
+        const txt = h('textarea', { style: 'min-height:60px' });
+        txt.value = b.text || '';
+        txt.addEventListener('input', () => { b.text = txt.value; });
+        row.appendChild(h('label', { class: 'field', style: 'margin:8px 0 0' }, h('span', {}, 'Text'), txt));
+      }
+      list.appendChild(row);
+    });
+    body.appendChild(list);
+
+    body.appendChild(h('div', { class: 'filters', style: 'margin-top:10px' },
+      h('span', { class: 'small', style: 'align-self:center' }, 'Add a block:'),
+      ['h2', 'p', 'list', 'table', 'evidence'].map(kind => h('button', {
+        class: 'btn sm',
+        onclick: () => {
+          template.blocks = template.blocks || [];
+          if (kind === 'table') template.blocks.push({ type: 'table', cols: ['Column A', 'Column B'], rows: [['', '']] });
+          else if (kind === 'list') template.blocks.push({ type: 'list', items: [''] });
+          else template.blocks.push({ type: kind, text: '' });
+          paintEditor();
+        }
+      }, kind))));
+
+    const actions = h('div', { class: 'row', style: 'margin-top:14px' });
+    actions.appendChild(h('button', {
+      class: 'btn primary',
+      onclick: async () => {
+        const errs = validatePack({ id: 'x', name: 'y', templates: [template] });
+        if (errs.length) { alert('Not saved:\n\n' + errs.join('\n')); return; }
+        await saveTemplateOverride(pack.id, template);
+        toast('Saved. Reopen the library to see it.');
+        paintEditor();
+      }
+    }, 'Save this template'));
+    actions.appendChild(h('button', {
+      class: 'btn',
+      onclick: async () => {
+        if (!confirm('Reset this template to the shipped version?')) return;
+        await clearTemplateOverride(pack.id, template.id);
+        toast('Reset');
+        location.reload();
+      }
+    }, 'Reset to shipped'));
+    actions.appendChild(h('button', {
+      class: 'btn',
+      onclick: async () => {
+        const copy = JSON.parse(JSON.stringify(template));
+        copy.id = template.id + '-copy-' + Math.random().toString(36).slice(2, 6);
+        copy.title = template.title + ' (copy)';
+        copy.code = (template.code || 'DOC') + '2';
+        await saveTemplateOverride(pack.id, copy);
+        toast('Copied. Reopen this screen to edit it.');
+      }
+    }, 'Duplicate as a new type'));
+    body.appendChild(actions);
+
+    body.appendChild(h('p', { class: 'small', style: 'margin-top:10px' },
+      'Overrides live on this device only. They travel with a backup file, and they do not change the pack in the repository.'));
+  };
+
+  packSel.addEventListener('change', async () => {
+    const packs = await loadPacks();
+    pack = packs.find(p => p.id === packSel.value) || packs[0];
+    paintTemplates();
+  });
+  tplSel.addEventListener('change', () => {
+    template = pack.templates.find(t => t.id === tplSel.value) || pack.templates[0];
+    paintEditor();
+  });
+
+  bar.appendChild(packSel);
+  bar.appendChild(tplSel);
+  card.appendChild(bar);
+  card.appendChild(body);
+  load();
+  return card;
 }
 
 const SECTION_DRAW = {
@@ -897,6 +1596,53 @@ const SECTION_DRAW = {
         sel.addEventListener('change', () => { s.hospital.standardLabel = sel.value; settingsSaver(); });
         return sel;
       })()));
+
+    f.appendChild(h('h2', { style: 'margin-top:20px' }, 'Language'));
+    const langSel = h('select');
+    [['en', 'English only'],
+     ['both', 'Bilingual — English, then Hindi beneath'],
+     ['hi', 'Hindi only'],
+     ['both-mr', 'Bilingual — English, then Marathi beneath'],
+     ['mr', 'Marathi only']].forEach(([v, l]) => {
+      const o = h('option', { value: v }, l); if ((s.language || 'en') === v) o.selected = true; langSel.appendChild(o);
+    });
+    langSel.addEventListener('change', () => { s.language = langSel.value; settingsSaver(); });
+    f.appendChild(h('label', { class: 'field' }, h('span', {}, 'Document language'), langSel));
+
+    const uiSel = h('select');
+    [['en', 'English'], ['hi', 'हिंदी']].forEach(([v, l]) => {
+      const o = h('option', { value: v }, l); if ((s.uiLang || 'en') === v) o.selected = true; uiSel.appendChild(o);
+    });
+    uiSel.addEventListener('change', () => {
+      s.uiLang = uiSel.value;
+      settingsSaver();
+      setUiLang(s.uiLang);
+      document.querySelectorAll('.tabs a').forEach(a => { const k = a.dataset.nav; if (k && t(k) !== k) a.textContent = t(k); });
+    });
+    f.appendChild(h('label', { class: 'field' }, h('span', {}, 'Screen language'), uiSel));
+    f.appendChild(h('p', { class: 'small', style: 'margin-top:-6px' }, 'Only the navigation and the document states are translated so far. The rest of the screen stays English.'));
+    f.appendChild(h('p', { class: 'small', style: 'margin-top:-6px' }, 'Hindi and Marathi are provided where the text has been translated — the patient rights charter, the consent form and the LAMA record. Anything untranslated falls back to English and is listed under the export checks.'));
+
+    f.appendChild(h('h2', { style: 'margin-top:20px' }, 'Printing'));
+    f.appendChild(h('p', { class: 'small' }, 'Print on pre-printed letterhead drops the hospital logo and name from the header and starts the body lower down. The controlled-copy watermark prints on anything not yet published.'));
+    const printGrid = h('div', { class: 'grid' });
+
+    const lhChk = h('input', { type: 'checkbox' });
+    lhChk.checked = !!(s.print && s.print.letterhead);
+    lhChk.addEventListener('change', () => { s.print.letterhead = lhChk.checked; settingsSaver(); });
+    printGrid.appendChild(h('label', { class: 'field', style: 'margin:0;display:flex;gap:8px;align-items:center' }, lhChk, 'Print on pre-printed letterhead'));
+
+    const offInp = h('input', { type: 'number', min: '0', max: '80', value: (s.print && s.print.letterheadOffsetMm) || 35 });
+    offInp.addEventListener('input', () => { s.print.letterheadOffsetMm = Number(offInp.value) || 0; settingsSaver(); });
+    printGrid.appendChild(h('label', { class: 'field', style: 'margin:0' }, h('span', {}, 'Letterhead offset (mm)'), offInp));
+
+    const wmSel = h('select');
+    [['auto', 'Automatic — watermark until published'], ['on', 'Always'], ['off', 'Never']].forEach(([v, l]) => {
+      const o = h('option', { value: v }, l); if ((s.print || {}).watermark === v) o.selected = true; wmSel.appendChild(o);
+    });
+    wmSel.addEventListener('change', () => { s.print.watermark = wmSel.value; settingsSaver(); });
+    printGrid.appendChild(h('label', { class: 'field', style: 'margin:0' }, h('span', {}, 'Controlled-copy watermark'), wmSel));
+    f.appendChild(printGrid);
 
     f.appendChild(h('h2', { style: 'margin-top:20px' }, 'Logos'));
     f.appendChild(h('p', { class: 'small' }, 'PNG or JPG. The hospital logo sits top-left, the accreditation logo top-right, both capped at 1.5 cm in print.'));
@@ -1061,8 +1807,64 @@ const SECTION_DRAW = {
     return card;
   },
 
+  Users(s) {
+    const card = h('div', { class: 'card' });
+    card.appendChild(h('h2', {}, 'Users and roles'));
+    card.appendChild(h('p', { class: 'small' }, 'Admin keeps settings and users; Quality Manager creates, reviews and publishes; Department Head creates and reviews; Viewer reads and exports. With no users added the app runs in single-user mode and asks for nothing.'));
+    card.appendChild(h('p', { class: 'small', style: 'color:var(--warn)' }, 'This is a local gate, not a server. It stops a viewer editing by accident and records who did what. It does not stop someone with this computer and the developer tools.'));
+
+    const list = h('div', { class: 'stack' });
+    (s.users || []).forEach(u => {
+      const row = h('div', { class: 'card tight' });
+      row.appendChild(h('div', { class: 'row between' },
+        h('div', {}, h('strong', {}, u.name), h('div', { class: 'small' }, roleLabel(u.role) + (u.department ? ' · ' + u.department : '') + (u.pin ? ' · PIN set' : ' · no PIN'))),
+        h('button', { class: 'btn sm danger', onclick: async () => {
+          if (!confirm('Remove ' + u.name + '?')) return;
+          await removeUser(u.id);
+          renderSettings(document.getElementById('app'));
+        } }, 'Remove')));
+      list.appendChild(row);
+    });
+    if (!(s.users || []).length) list.appendChild(h('p', { class: 'small' }, 'No users yet — single-user mode.'));
+    card.appendChild(list);
+
+    const f = h('div', { class: 'grid', style: 'margin-top:12px' });
+    const nm = h('input', { type: 'text', placeholder: 'Full name' });
+    const roleSel = h('select');
+    Object.keys(ROLE_LABEL).forEach(r => roleSel.appendChild(h('option', { value: r }, ROLE_LABEL[r])));
+    const pin = h('input', { type: 'password', placeholder: 'PIN (optional)' });
+    f.appendChild(h('label', { class: 'field' }, h('span', {}, 'Name'), nm));
+    f.appendChild(h('label', { class: 'field' }, h('span', {}, 'Role'), roleSel));
+    f.appendChild(h('label', { class: 'field' }, h('span', {}, 'PIN'), pin));
+    card.appendChild(f);
+    card.appendChild(h('button', { class: 'btn primary', style: 'margin-top:8px', onclick: async () => {
+      if (!nm.value.trim()) { alert('A name is required.'); return; }
+      await addUser({ name: nm.value, role: roleSel.value, pin: pin.value });
+      toast('User added');
+      renderSettings(document.getElementById('app'));
+    } }, 'Add user'));
+    return card;
+  },
+
+  Templates(s) { return templateEditor(s); },
+
   Data(s) {
     const card = h('div', { class: 'card' });
+    card.appendChild(h('h2', {}, 'Acting as'));
+    card.appendChild(h('p', { class: 'small' }, 'Recorded in the audit log, and required to publish. This is interface-level only: a browser cannot prove who is at the keyboard.'));
+    const acting = h('div', { class: 'grid' });
+    const nameInp = h('input', { type: 'text', value: (s.actingAs && s.actingAs.name) || '', placeholder: 'Your name' });
+    nameInp.addEventListener('input', () => { s.actingAs = s.actingAs || {}; s.actingAs.name = nameInp.value; settingsSaver(); });
+    const roleSel = h('select');
+    [['', '— choose a role —'], ['superintendent', 'Superintendent'], ['principal', 'Principal'],
+     ['quality_manager', 'Quality Manager'], ['department_head', 'Department head'], ['viewer', 'Viewer']]
+      .forEach(([v, l]) => { const o = h('option', { value: v }, l); if ((s.actingAs || {}).role === v) o.selected = true; roleSel.appendChild(o); });
+    roleSel.addEventListener('change', () => { s.actingAs = s.actingAs || {}; s.actingAs.role = roleSel.value; settingsSaver(); });
+    acting.appendChild(h('label', { class: 'field', style: 'margin:0' }, h('span', {}, 'Name'), nameInp));
+    acting.appendChild(h('label', { class: 'field', style: 'margin:0' }, h('span', {}, 'Role'), roleSel));
+    card.appendChild(acting);
+    card.appendChild(h('div', { style: 'height:14px' }));
+
     card.appendChild(h('h2', {}, 'Backup, restore, audit'));
     card.appendChild(h('p', { class: 'small' }, 'Everything lives in this browser on this device. Clearing site data deletes it. Export a backup regularly and keep it somewhere safe.'));
     card.appendChild(h('div', { class: 'row', style: 'margin-bottom:14px' },
@@ -1083,14 +1885,64 @@ const SECTION_DRAW = {
             const f = inp.files[0]; if (!f) return;
             try {
               const payload = JSON.parse(await f.text());
-              const ok = confirm('Replace everything on this device with the backup? Cancel merges instead.');
-              const n = await importAll(payload, ok ? 'replace' : 'merge');
-              toast(`Restored ${n} documents`);
+              const bad = validateBackup(payload);
+              if (bad) { alert(bad); return; }
+              const ok = confirm('Replace everything on this device with the backup?\n\nOK = replace.  Cancel = merge into what is here.');
+              let mode = ok ? 'replace' : 'merge';
+              if (!ok) {
+                const here = await listDocs();
+                const clashes = findIdCollisions(payload.docs || [], here);
+                if (clashes.length) {
+                  const fix = confirm(clashes.length + ' incoming document(s) share a document number with one already here, for example ' +
+                    clashes[0].documentId + '.\n\nOK = renumber the incoming ones.  Cancel = keep both, with the same number.');
+                  if (fix) mode = 'renumber';
+                }
+              }
+              const r = await importAll(payload, mode);
+              toast('Restored ' + r.imported + ' document(s)' + (r.renumbered ? ', ' + r.renumbered + ' renumbered' : '') + (r.skipped ? ', ' + r.skipped + ' skipped' : ''));
               renderSettings(document.getElementById('app'));
             } catch (e) { alert('Could not restore: ' + e.message); }
           });
           return inp;
         })())));
+
+    card.appendChild(h('h2', { style: 'margin-top:22px' }, 'Passphrase'));
+    card.appendChild(h('p', { class: 'small' }, 'Optional. With a passphrase set, every record is encrypted with AES-256-GCM before it is written, and the key is derived from the passphrase in this browser. There is no recovery: lose the passphrase and the data is unreadable.'));
+    const encState = h('div', { class: 'small', style: 'margin-bottom:10px' }, '');
+    const paintEnc = async () => {
+      const meta = await encMeta();
+      encState.textContent = meta ? 'Encryption is on for this installation.' : 'Encryption is off.';
+      encState.style.color = meta ? 'var(--ok)' : 'var(--muted)';
+    };
+    paintEnc();
+    card.appendChild(encState);
+    card.appendChild(h('div', { class: 'row' },
+      h('button', {
+        class: 'btn',
+        onclick: async () => {
+          const p1 = prompt('Choose a passphrase. It cannot be recovered — write it down somewhere safe.');
+          if (!p1) return;
+          if (p1.length < 8) { alert('Use at least 8 characters.'); return; }
+          const p2 = prompt('Repeat the passphrase.');
+          if (p1 !== p2) { alert('The two do not match.'); return; }
+          try {
+            const r = await setPassphrase(p1);
+            toast('Encrypted ' + r.docs + ' document(s)');
+            paintEnc();
+          } catch (e) { alert(e.message); }
+        }
+      }, 'Set or change passphrase'),
+      h('button', {
+        class: 'btn danger',
+        onclick: async () => {
+          if (!confirm('Remove the passphrase and store everything unencrypted? Export a backup first if you are unsure.')) return;
+          try {
+            const r = await clearPassphrase();
+            toast('Decrypted ' + r.docs + ' document(s)');
+            paintEnc();
+          } catch (e) { alert(e.message); }
+        }
+      }, 'Remove passphrase')));
 
     const auditBox = h('div');
     auditBox.appendChild(h('h3', {}, 'Audit trail'));
@@ -1227,11 +2079,104 @@ async function renderSet(main) {
     onclick: () => {
       const list = docs.filter(d => chosen.has(d.id));
       if (!list.length) return toast('Nothing selected');
-      const bad = list.filter(d => validate(d, s).some(i => !i.ok));
+      const blocked = list.filter(d => !canExport(d));
+      const printList = list.filter(d => canExport(d));
+      if (!printList.length) return toast('Every selected document is superseded or obsolete');
+      if (blocked.length) toast(blocked.length + ' superseded or obsolete document(s) skipped');
+      const bad = printList.filter(d => validate(d, s).some(i => !i.ok));
       if (bad.length && !confirm(bad.length + ' document(s) are not finalised. Print them anyway?')) return;
-      printMany(list, s);
+      printMany(printList, s);
     }
   }, 'Print selected'));
+  bar.appendChild(h('button', {
+    class: 'btn',
+    onclick: async () => {
+      const withTables = docs.filter(d => (d.blocks || []).some(b => b.type === 'table'));
+      if (!withTables.length) return toast('No document with a table yet');
+      const names = [...new Set(withTables.map(d => d.title))];
+      const pick = prompt('Compile a register from which document type?\n\n' + names.slice(0, 20).map((n, i) => (i + 1) + '. ' + n).join('\n') + '\n\nType a number.', '1');
+      const idx = Number(pick) - 1;
+      if (isNaN(idx) || idx < 0 || idx >= names.length) return;
+      const title = names[idx];
+      const sample = withTables.find(d => d.title === title);
+      const reg = compileRegister(docs, sample.templateId, sample.packId);
+      if (!reg.count) return alert('None of the ' + reg.considered + ' documents of that type have a filled row yet.');
+      if (!confirm('Create a register with ' + reg.count + ' row(s) from ' + reg.considered + ' document(s)?')) return;
+
+      const newDoc = {
+        id: uid(),
+        packId: sample.packId,
+        templateId: 'register-' + sample.templateId,
+        title: 'Register — ' + title,
+        code: 'REG',
+        category: 'Register',
+        chapter: sample.chapter,
+        state: 'draft',
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        meta: Object.assign({}, sample.meta, {
+          document_id: makeDocId(s, 'REG', docs.filter(d => d.code === 'REG').length + 1),
+          version: '1.0',
+          issue_date: new Date().toISOString().slice(0, 10),
+          review_date: new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10)
+        }),
+        blocks: [
+          { type: 'h2', text: '1. Register' },
+          { type: 'p', text: 'Compiled from ' + reg.count + ' of ' + reg.considered + ' documents of type "' + title + '" on ' + new Date().toLocaleDateString('en-IN') + '. The register is a copy: correcting it does not correct the source document.' },
+          { type: 'table', cols: reg.cols, rows: reg.rows }
+        ]
+      };
+      await putDoc(newDoc);
+      await audit('compile', newDoc.id, reg.count + ' rows from ' + title);
+      location.hash = '#/doc/' + newDoc.id;
+    }
+  }, 'Compile a register'));
+  bar.appendChild(h('button', {
+    class: 'btn',
+    onclick: async () => {
+      const types = [...new Set(docs.map(d => d.title))];
+      const candidates = [];
+      for (const t of types) {
+        const sample = docs.find(d => d.title === t);
+        const r = compileActions(docs, sample.templateId, sample.packId);
+        if (r.count) candidates.push({ t, sample, r });
+      }
+      if (!candidates.length) return alert('No document has a filled action table yet. Committee minutes are the usual source.');
+      const pick = prompt('Gather actions from which document type?\n\n' +
+        candidates.slice(0, 20).map((c, i) => (i + 1) + '. ' + c.t + ' — ' + c.r.count + ' action(s)').join('\n') + '\n\nType a number.', '1');
+      const idx = Number(pick) - 1;
+      if (isNaN(idx) || idx < 0 || idx >= candidates.length) return;
+      const { t, sample, r } = candidates[idx];
+      if (!confirm('Create an action-taken report with ' + r.count + ' action(s) from ' + r.considered + ' document(s)?')) return;
+
+      const newDoc = {
+        id: uid(),
+        packId: sample.packId,
+        templateId: 'atr-' + sample.templateId,
+        title: 'Action Taken Report — ' + t,
+        code: 'ATR',
+        category: 'Register',
+        chapter: sample.chapter,
+        state: 'draft',
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        meta: Object.assign({}, sample.meta, {
+          document_id: makeDocId(s, 'ATR', docs.filter(d => d.code === 'ATR').length + 1),
+          version: '1.0',
+          issue_date: new Date().toISOString().slice(0, 10),
+          review_date: new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10)
+        }),
+        blocks: [
+          { type: 'h2', text: '1. Actions' },
+          { type: 'p', text: 'Gathered from ' + r.count + ' action(s) across ' + r.considered + ' document(s) of type "' + t + '" on ' + new Date().toLocaleDateString('en-IN') + '. Update the status here and in the minutes; this report is a copy.' },
+          { type: 'table', cols: r.cols, rows: r.rows }
+        ]
+      };
+      await putDoc(newDoc);
+      await audit('compile', newDoc.id, r.count + ' actions from ' + t);
+      location.hash = '#/doc/' + newDoc.id;
+    }
+  }, 'Compile actions'));
   bar.appendChild(h('button', {
     class: 'btn',
     onclick: () => {
@@ -1260,11 +2205,223 @@ async function renderSet(main) {
         cb,
         h('div', { style: 'flex:1;min-width:0' },
           h('div', { style: 'font-weight:600' }, d.title),
-          h('div', { class: 'small' }, `${d.meta.document_id} · ${d.chapter} · ${d.state === 'final' ? 'finalised' : 'draft'}`)),
+          h('div', { class: 'small' }, `${d.meta.document_id} · ${d.chapter} · ${STATE_LABEL[docState(d)]}`)),
         h('a', { class: 'btn sm', href: `#/preview/${d.id}` }, 'Preview')));
     });
   };
   paint();
+}
+
+// ------------------------------------------------------------------ first run
+async function renderStart(main) {
+  const [s, docs, packs] = await Promise.all([getSettings(), listDocs(), loadPacks()]);
+  const prog = setupProgress(s, docs);
+  main.innerHTML = '';
+
+  main.appendChild(h('h1', {}, 'Set up Abhilekh'));
+  main.appendChild(h('p', { class: 'small' }, 'Three things and you can print a document. Each step saves as you go, and you can leave and come back.'));
+
+  const steps = h('div', { class: 'row', style: 'gap:8px;margin:14px 0 18px;flex-wrap:wrap' });
+  [['1', 'The hospital'], ['2', 'Who signs'], ['3', 'The standard']].forEach(([n, label], i) => {
+    const done = prog.step > i + 1;
+    const now = prog.step === i + 1;
+    steps.appendChild(h('span', {
+      class: 'pill ' + (done ? 'final' : (now ? 'warn' : ''))
+    }, n + '. ' + label + (done ? ' ✓' : '')));
+  });
+  main.appendChild(steps);
+
+  // ---- step 1: identity
+  const c1 = h('div', { class: 'card' });
+  c1.appendChild(h('h2', {}, '1. The hospital'));
+  const g1 = h('div', { class: 'grid' });
+  const f1 = (label, key, ph) => {
+    const inp = h('input', { type: 'text', placeholder: ph || '', value: (s.hospital && s.hospital[key]) || '' });
+    inp.addEventListener('input', async () => { s.hospital[key] = inp.value; await saveSettings(s); });
+    return h('label', { class: 'field', style: 'margin:0' }, h('span', {}, label), inp);
+  };
+  g1.appendChild(f1('Name, as it appears on a document', 'name', 'Motiwala Homoeopathic Medical College & Hospital'));
+  g1.appendChild(f1('Short name — goes into every document number', 'shortName', 'MHMCH'));
+  g1.appendChild(f1('Address', 'address', 'Malegaon, Nashik'));
+  g1.appendChild(f1('Phone', 'phone', '02554 …'));
+  g1.appendChild(f1('Registration number', 'regNo', 'MH/CE/2024/001'));
+  g1.appendChild(f1('Accreditation number', 'accNo', 'NCH-MES-2026-118'));
+  c1.appendChild(g1);
+  c1.appendChild(h('p', { class: 'small', style: 'margin-top:8px' }, 'The short name is the prefix of every document number. Choose it once; changing it later renumbers only new documents.'));
+  main.appendChild(c1);
+
+  // ---- step 2: signers
+  const c2 = h('div', { class: 'card' });
+  c2.appendChild(h('h2', {}, '2. Who signs'));
+  c2.appendChild(h('p', { class: 'small' }, 'Every document carries prepared by, reviewed by and approved by. Put the names in once here.'));
+  const quick = [['superintendent', 'Superintendent', 'Approved by'],
+                 ['deputy_superintendent', 'Deputy Superintendent', 'Reviewed by'],
+                 ['quality_manager', 'Quality Manager', 'Prepared by'],
+                 ['principal', 'Principal', 'Signs the college documents']];
+  const g2 = h('div', { class: 'grid' });
+  quick.forEach(([role, label, note]) => {
+    const person = (s.people || []).find(p => p.role === role) || {};
+    const nm = h('input', { type: 'text', placeholder: 'Dr …', value: person.name || '' });
+    const dg = h('input', { type: 'text', placeholder: label, value: person.designation || label });
+    const save = async () => {
+      if (!nm.value.trim()) return;
+      s.people = s.people || [];
+      let p = s.people.find(x => x.role === role);
+      if (!p) { p = { id: uid(), role }; s.people.push(p); }
+      p.name = nm.value.trim();
+      p.designation = dg.value.trim() || label;
+      await saveSettings(s);
+    };
+    nm.addEventListener('input', save);
+    dg.addEventListener('input', save);
+    g2.appendChild(h('label', { class: 'field', style: 'margin:0' },
+      h('span', {}, label + ' — ' + note), nm, dg));
+  });
+  c2.appendChild(g2);
+  main.appendChild(c2);
+
+  // ---- step 3: the standard
+  const c3 = h('div', { class: 'card' });
+  c3.appendChild(h('h2', {}, '3. The standard'));
+  c3.appendChild(h('p', { class: 'small' }, 'Pick the standard this hospital is assessed against. Abhilekh will create one draft document for each template, ready to work through.'));
+  const pick = h('select', { style: 'max-width:520px' });
+  packs.forEach(pk => pick.appendChild(h('option', { value: pk.id }, pk.name + ' — ' + pk.templates.length + ' documents')));
+  c3.appendChild(h('label', { class: 'field' }, h('span', {}, 'Standard'), pick));
+  const coreChk = h('input', { type: 'checkbox' });
+  c3.appendChild(h('label', { class: 'field', style: 'margin:0;display:flex;gap:8px;align-items:center' }, coreChk, 'Only the Core documents first'));
+  c3.appendChild(h('div', { class: 'row', style: 'margin-top:10px' },
+    h('button', { class: 'btn primary', onclick: async () => {
+      if (!prog.hasIdentity) { alert('Add the hospital name and short name first.'); return; }
+      const pk = packs.find(p => p.id === pick.value);
+      const r = await createPackDocuments(pk, s, { coreOnly: coreChk.checked });
+      toast('Created ' + r.made + ' document(s)');
+      location.hash = '#/';
+    } }, 'Create the documents'),
+    h('a', { class: 'btn', href: '#/library' }, 'Choose documents myself')));
+
+  main.appendChild(c3);
+
+  main.appendChild(h('div', { class: 'row', style: 'margin-top:6px' },
+    h('a', { class: 'btn', href: '#/' }, 'Skip for now')));
+}
+
+// ------------------------------------------------------------------ coverage
+async function renderCoverage(main) {
+  const [packs, docs, s] = await Promise.all([loadPacks(), listDocs(), getSettings()]);
+  let pack = packs.find(p => p.chapterStats) || packs[0];
+  main.innerHTML = '';
+  main.appendChild(h('h1', {}, 'Coverage'));
+  main.appendChild(h('p', { class: 'small' }, 'What the standard asks for in each chapter, against what you have written. This is the gap list, not a score.'));
+
+  const bulk = h('button', { class: 'btn primary', style: 'margin-left:auto', onclick: async () => {
+    const missing = pack.templates.filter(t => !docs.some(d => d.packId === pack.id && d.templateId === t.id));
+    if (!missing.length) { alert('Every document in this pack already exists.'); return; }
+    const coreOnly = confirm('Create ' + missing.length + ' document' + (missing.length === 1 ? '' : 's') + ' for "' + pack.name + '"?\n\nOK = all of them.\nCancel = only the Core ones.');
+    const list = coreOnly ? missing : missing.filter(t => t.core);
+    const n = coreOnly ? missing.length : list.length;
+    if (!n) { alert('No Core documents are missing.'); return; }
+    if (!confirm('This will create ' + n + ' draft document' + (n === 1 ? '' : 's') + '. Continue?')) return;
+    const r = await createPackDocuments(pack, s, { coreOnly });
+    toast('Created ' + r.made + ', skipped ' + r.skipped);
+    location.hash = '#/';
+  } }, 'Create the whole set');
+
+  const bar = h('div', { class: 'filters' });
+  const sel = h('select', { style: 'min-width:280px' });
+  packs.forEach(pk => sel.appendChild(h('option', { value: pk.id }, pk.name + (pk.chapterStats ? '' : ' — no chapter counts'))));
+  sel.value = pack.id;
+  bar.appendChild(sel);
+  bar.appendChild(bulk);
+  main.appendChild(bar);
+
+  // ---- translation coverage, shown for every pack
+  const tstats = translationStats(packs);
+  const tCard = h('div', { class: 'card' });
+  tCard.appendChild(h('h2', {}, 'Translation coverage'));
+  tCard.appendChild(h('p', { class: 'small' }, 'Counted from the blocks in each pack. Tables are not translated yet, so they are left out of the denominator.'));
+  const tTable = h('table', { class: 'tbl' });
+  const tHead = h('thead'); const tHr = h('tr');
+  ['Pack', 'Templates', 'Blocks', 'Hindi', 'Marathi', 'Documents with Hindi'].forEach(x => tHr.appendChild(h('th', {}, x)));
+  tHead.appendChild(tHr); tTable.appendChild(tHead);
+  const tBody = h('tbody');
+  tstats.forEach(r => {
+    const tr = h('tr');
+    tr.appendChild(h('td', {}, r.name));
+    tr.appendChild(h('td', {}, String(r.templates)));
+    tr.appendChild(h('td', {}, String(r.blocks)));
+    tr.appendChild(h('td', {}, r.hi + ' · ' + r.hiPct + '%'));
+    tr.appendChild(h('td', {}, r.mr + ' · ' + r.mrPct + '%'));
+    tr.appendChild(h('td', {}, r.docsHi + ' of ' + r.templates));
+    tBody.appendChild(tr);
+  });
+  tTable.appendChild(tBody);
+  tCard.appendChild(tTable);
+  main.appendChild(tCard);
+
+
+  const body = h('div');
+  main.appendChild(body);
+
+  const draw = () => {
+    body.innerHTML = '';
+    const mine = docs.filter(d => d.packId === pack.id);
+
+    if (!pack.chapterStats) {
+      body.appendChild(h('div', { class: 'card' },
+        h('p', { style: 'margin:0' }, pack.note || ''),
+        h('p', { class: 'small', style: 'margin:10px 0 0' },
+          'This standard is not organised into chapters with element counts, so there is no per-chapter gap to show. ' +
+          mine.length + ' document' + (mine.length === 1 ? '' : 's') + ' from this pack are in the library, ' +
+          mine.filter(d => d.state === 'final').length + ' of them finalised.')));
+      return;
+    }
+
+    const chapters = Object.keys(pack.chapterStats);
+    const totalElements = chapters.reduce((n, c) => n + pack.chapterStats[c].elements, 0);
+    const totalCore = chapters.reduce((n, c) => n + (pack.chapterStats[c].core || 0), 0);
+    const madeElements = new Set();
+    mine.forEach(d => {
+      const t = pack.templates.find(x => x.id === d.templateId);
+      (t && t.elements || []).forEach(e => madeElements.add(e));
+    });
+
+    const summary = h('div', { class: 'grid', style: 'margin-bottom:14px' });
+    [[String(totalElements), 'elements in the standard'], [String(totalCore), 'of them Core'],
+     [String(pack.templates.length), 'templates available'],
+     [String(mine.length), 'documents written'],
+     [String(madeElements.size), 'elements with a document']]
+      .forEach(([n, l]) => summary.appendChild(h('div', { class: 'card tight' },
+        h('div', { style: 'font-size:1.5rem;font-weight:700;line-height:1.1' }, n),
+        h('div', { class: 'small' }, l))));
+    body.appendChild(summary);
+
+    const t = h('table', { class: 'tbl' });
+    const thead = h('thead'); const hr = h('tr');
+    ['Chapter', 'Elements', 'Core', 'Templates', 'Written', 'Finalised', 'Coverage'].forEach(c => hr.appendChild(h('th', {}, c)));
+    thead.appendChild(hr); t.appendChild(thead);
+    const tb = h('tbody');
+    chapters.forEach(c => {
+      const st = pack.chapterStats[c];
+      const tpls = pack.templates.filter(x => x.chapter === c).length;
+      const written = mine.filter(d => d.chapter === c).length;
+      const fin = mine.filter(d => d.chapter === c && d.state === 'final').length;
+      const pct = Math.min(100, Math.round((written / Math.max(1, tpls)) * 100));
+      const tr = h('tr');
+      [c, String(st.elements), String(st.core || ''), String(tpls), String(written), String(fin), pct + '%'].forEach(v => tr.appendChild(h('td', {}, v)));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    const wrap = h('div', { class: 'card' });
+    wrap.appendChild(t);
+    if (pack.statsNote) wrap.appendChild(h('p', { class: 'small', style: 'margin:10px 0 0' }, pack.statsNote));
+    body.appendChild(wrap);
+
+    body.appendChild(h('p', { class: 'small' },
+      'Elements with a document counts the objective element codes the templates carry, not the number of elements satisfied. A document can serve several elements, and no document proves compliance on its own — the evidence column inside each template does.'));
+  };
+
+  sel.addEventListener('change', () => { pack = packs.find(p => p.id === sel.value) || packs[0]; draw(); });
+  draw();
 }
 
 // ------------------------------------------------------------------ document editor
@@ -1279,10 +2436,47 @@ async function renderDoc(main, id) {
   head.appendChild(h('div', {},
     h('h1', { style: 'margin:0;font-size:1.25rem' }, doc.title),
     h('div', { class: 'small' }, `${doc.meta.document_id} · v${doc.meta.version} · ${doc.category}`)));
-  head.appendChild(h('div', { class: 'row' },
-    h('a', { class: 'btn sm', href: '#/' }, 'Home'),
-    h('a', { class: 'btn sm', href: `#/preview/${doc.id}` }, 'Preview'),
-    h('button', { class: 'btn sm primary', onclick: () => openFinalise(doc, s) }, 'Finalise')));
+  const stateRow = h('div', { class: 'row', style: 'margin-top:8px' });
+  const paintState = () => {
+    stateRow.innerHTML = '';
+    const st = docState(doc);
+    stateRow.appendChild(h('span', { class: `pill ${st === 'published' ? 'final' : (st === 'draft' ? 'draft' : 'warn')}` }, stateLabel(doc)));
+    nextStates(doc).forEach(nx => {
+      stateRow.appendChild(h('button', {
+        class: 'btn sm' + (nx === 'published' ? ' primary' : ''),
+        onclick: async () => {
+          if (nx === 'review' || nx === 'approved' || nx === 'published') {
+            const bad = validate(doc, s).filter(i => !i.ok);
+            if (bad.length) { alert('Fix these first:\n\n' + bad.map(b => '• ' + b.label).join('\n')); return; }
+          }
+          if (nx === 'published' && !confirm('Publish this document? Any published version of the same template becomes superseded.')) return;
+          if (nx === 'superseded' || nx === 'obsolete') {
+            if (!confirm('Mark this document ' + STATE_LABEL[nx].toLowerCase() + '? It can no longer be exported.')) return;
+          }
+          await setState(doc, nx, s);
+          toast('Moved to ' + STATE_LABEL[nx]);
+          renderDoc(document.getElementById('app'), doc.id);
+        }
+      }, '→ ' + (t(nx) || STATE_LABEL[nx])));
+    });
+  };
+  paintState();
+  head.appendChild(h('div', {},
+    h('div', { class: 'row' },
+      h('a', { class: 'btn sm', href: '#/' }, 'Home'),
+      h('a', { class: 'btn sm', href: `#/diff/${doc.id}` }, 'Compare'),
+      h('a', { class: 'btn sm', href: `#/preview/${doc.id}` }, 'Preview'),
+      h('button', {
+        class: 'btn sm',
+        onclick: async () => {
+          if (!canEditDoc(doc)) { alert(docLockReason(doc)); return; }
+          if (!confirm('Create a new draft version of this document? The text is copied and the version number goes up.')) return;
+          const copy = await duplicateDoc(doc, s);
+          toast('New draft: ' + copy.meta.document_id + ' v' + copy.meta.version);
+          location.hash = '#/doc/' + copy.id;
+        }
+      }, 'New version')),
+    stateRow));
   main.appendChild(head);
 
   const grid = h('div', { class: 'editor-grid' });
@@ -1293,8 +2487,13 @@ async function renderDoc(main, id) {
   main.appendChild(grid);
 
   // ---- blocks
+  const editable = canEdit(doc);
   const blocksCard = h('div', { class: 'card' });
   blocksCard.appendChild(h('h2', {}, 'Content'));
+  if (!editable) {
+    blocksCard.appendChild(h('div', { class: 'small', style: 'background:#fffaf4;border:1px solid #e7c7a8;border-radius:8px;padding:9px 11px;margin-bottom:10px' },
+      'This document is ' + STATE_LABEL[docState(doc)].toLowerCase() + ' and can no longer be edited. Duplicate it to make a new version.'));
+  }
   blocksCard.appendChild(h('p', { class: 'small' }, 'Click any line to edit. Marked exemplar text must be replaced or deleted before the document can be finalised.'));
   const tokenBar = h('div', { class: 'filters', style: 'margin-bottom:10px' });
   tokenBar.appendChild(h('span', { class: 'small', style: 'align-self:center' }, 'Insert:'));
@@ -1395,6 +2594,162 @@ async function renderDoc(main, id) {
   blocksCard.appendChild(blocksWrap);
   left.appendChild(blocksCard);
 
+  // the repertorisation panel, shown only where the document has such a table
+  const repTable = (doc.blocks || []).find(b => b.type === 'table' && (b.cols || []).some(c => /^rubric$/i.test(String(c).trim())));
+  if (repTable) {
+    const repCard = h('div', { class: 'card' });
+    repCard.appendChild(h('h2', {}, 'Repertorise'));
+    repCard.appendChild(h('p', { class: 'small' }, 'Paste rubrics from your own repertory, one per line, as "rubric text | REM 3, REM 2". Grades run 1 to 3. Nothing is fetched; no rubric text ships with the app.'));
+
+    let rubrics = [];
+    const listBox = h('div');
+    const rankBox = h('div');
+
+    // search the bundled repertory, loaded on first use
+    const searchRow = h('div', { class: 'filters' });
+    // One source is wired into the panel today. A second (Hering 1889) loads through
+    // loadRepertory(file) and searches with searchRepertory(); its switch is not
+    // surfaced because the re-render path for it is not reliable yet, and a button
+    // that does nothing is worse than no button. Recorded in docs/STATUS.md.
+    const CHOSEN = REP_SOURCES[0].file;
+    searchRow.appendChild(repInput);
+    searchRow.appendChild(chapSel);
+    repCard.appendChild(searchRow);
+    repCard.appendChild(results);
+
+    let REPDATA = null;
+    const doSearch = () => {
+      if (!REPDATA) return;
+      const ci = chapSel.value === '' ? null : Number(chapSel.value);
+      const hits = searchRepertory(REPDATA, repInput.value, ci, 25);
+      results.innerHTML = '';
+      if (!repInput.value.trim()) { results.appendChild(h('p', { class: 'small' }, 'Type to search ' + REPDATA.rubrics.length + ' rubrics from ' + REPDATA.meta.title + '.')); return; }
+      if (!hits.length) { results.appendChild(h('p', { class: 'small' }, 'No rubric matches.')); return; }
+      const t = h('table', { class: 'tbl' });
+      const thead = h('thead'); const hr = h('tr');
+      ['Rubric', 'Remedies', 'Grade', ''].forEach(x => hr.appendChild(h('th', {}, x)));
+      thead.appendChild(hr); t.appendChild(thead);
+      const tb = h('tbody');
+      hits.forEach(hit => {
+        const tr = h('tr');
+        tr.appendChild(h('td', {}, hit.text));
+        tr.appendChild(h('td', {}, String((hit.links || []).length)));
+        const gsel = h('select', { style: 'width:70px' });
+        [1, 2, 3].forEach(g => gsel.appendChild(h('option', { value: g, selected: g === 2 ? 'selected' : null }, String(g))));
+        const gtd = h('td', {}); gtd.appendChild(gsel); tr.appendChild(gtd);
+        const atd = h('td', {});
+        atd.appendChild(h('button', { class: 'btn sm primary', onclick: () => {
+          const entry = rubricToCase(REPDATA, hit);
+          // the grade chosen here is the weight every remedy in the rubric carries
+          const chosen = Number(gsel.value);
+          Object.keys(entry.remedies).forEach(k => { entry.remedies[k] = Math.min(entry.remedies[k], chosen); });
+          rubrics = rubrics.concat([entry]);
+          paint();
+        } }, 'Add'));
+        tr.appendChild(atd);
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb);
+      results.appendChild(t);
+    };
+
+    const loadSource = () => {
+      const chosen = CHOSEN || REP_SOURCES[0].file;
+      results.innerHTML = '';
+      results.appendChild(h('p', { class: 'small' }, 'Loading…'));
+      chapSel.innerHTML = '';
+      chapSel.appendChild(h('option', { value: '' }, 'All chapters'));
+      loadRepertory(chosen).then(rep => {
+        REPDATA = rep;
+        (rep.chapters || []).forEach((name, i) => chapSel.appendChild(h('option', { value: i }, name)));
+        results.innerHTML = '';
+        const graded = rep.meta.graded !== false;
+        results.appendChild(h('p', { class: 'small' }, 'Ready: ' + rep.rubrics.length + ' rubrics, ' + rep.remedies.length + ' remedies. ' + rep.meta.title + ', ' + rep.meta.year + '.'));
+        if (!graded) {
+          results.appendChild(h('p', { class: 'small', style: 'color:var(--warn)' },
+            'This source carries no grades — the OCR did not capture the italics and bold that mark them. Use it to find remedies, not to rank them; anything added lands at grade 1.'));
+        }
+      }).catch(e => {
+        results.innerHTML = '';
+        results.appendChild(h('p', { class: 'small', style: 'color:var(--warn)' }, e.message + ' You can still paste rubrics below.'));
+      });
+    };
+    loadSource();
+    repInput.addEventListener('input', doSearch);
+    chapSel.addEventListener('change', doSearch);
+
+    repCard.appendChild(h('p', { class: 'small', style: 'margin-top:10px' }, 'Or paste rubrics from any other repertory, one per line, as "rubric text | REM 3, REM 2". Grades run 1 to 3.'));
+    const ta = h('textarea', { placeholder: 'Fear of death | ACON 3, ARS 2\nRestless at night | ARS 3, ACON 1', style: 'min-height:90px;font-family:ui-monospace,monospace;font-size:.85rem' });
+    const btn = h('button', { class: 'btn sm primary', onclick: () => {
+      const parsed = parseRubrics(ta.value);
+      if (!parsed.length) { alert('No rubrics recognised. Each line needs a rubric and at least one remedy with a grade.'); return; }
+      rubrics = rubrics.concat(parsed);
+      paint();
+    } }, 'Add pasted rubrics');
+
+    const paint = () => {
+      listBox.innerHTML = '';
+      if (!rubrics.length) { listBox.appendChild(h('p', { class: 'small' }, 'No rubrics yet.')); rankBox.innerHTML = ''; return; }
+      const t = h('table', { class: 'tbl' });
+      const thead = h('thead'); const hr = h('tr');
+      ['Rubric', 'Remedies', ''].forEach(x => hr.appendChild(h('th', {}, x)));
+      thead.appendChild(hr); t.appendChild(thead);
+      const tb = h('tbody');
+      rubrics.forEach((r, i) => {
+        const tr = h('tr');
+        tr.appendChild(h('td', {}, r.rubric));
+        tr.appendChild(h('td', {}, Object.keys(r.remedies).map(k => k + ' ' + r.remedies[k]).join(', ')));
+        const td = h('td', {});
+        td.appendChild(h('button', { class: 'btn sm', onclick: () => { rubrics.splice(i, 1); paint(); } }, '×'));
+        tr.appendChild(td);
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb);
+      listBox.appendChild(t);
+
+      const scored = scoreRepertorisation(rubrics);
+      rankBox.innerHTML = '';
+      const rt = h('table', { class: 'tbl' });
+      const rhead = h('thead'); const rhr = h('tr');
+      ['Remedy', 'Score', 'In rubrics', 'Breadth', ''].forEach(x => rhr.appendChild(h('th', {}, x)));
+      rhead.appendChild(rhr); rt.appendChild(rhead);
+      const rtb = h('tbody');
+      scored.slice(0, 10).forEach(row => {
+        const tr = h('tr');
+        tr.appendChild(h('td', { style: 'font-weight:600' }, row.remedy));
+        tr.appendChild(h('td', {}, String(row.total)));
+        tr.appendChild(h('td', {}, row.coverage + ' of ' + row.of));
+        tr.appendChild(h('td', {}, row.breadth + '%'));
+        const td = h('td', {});
+        td.appendChild(h('button', { class: 'btn sm', onclick: () => {
+          const top = scored.slice(0, 3);
+          repTable.rows = [0, 1, 2].map(i => {
+            const r = rubrics[i];
+            if (!r) return ['', '', '', '', ''];
+            const ordered = top.map(t2 => t2.remedy + ' ' + (r.remedies[t2.remedy] || ''));
+            return [r.rubric, String(Math.max.apply(null, Object.values(r.remedies))), ordered[0] || '', ordered[1] || '', ordered[2] || ''];
+          });
+          save();
+          drawBlocks();
+          toast('Top three written into the case record table');
+        } }, 'Use top 3 in the table'));
+        tr.appendChild(td);
+        rtb.appendChild(tr);
+      });
+      rt.appendChild(rtb);
+      rankBox.appendChild(h('h3', {}, 'Ranking'));
+      rankBox.appendChild(rt);
+      rankBox.appendChild(h('p', { class: 'small' }, 'Score is the sum of grades. Breadth is how many of your rubrics the remedy appears in — a remedy strong in one rubric is not the same as one that runs through all of them.'));
+    };
+
+    repCard.appendChild(ta);
+    repCard.appendChild(h('div', { class: 'row', style: 'margin:8px 0 14px' }, btn));
+    repCard.appendChild(listBox);
+    repCard.appendChild(rankBox);
+    left.appendChild(repCard);
+    paint();
+  }
+
   // ---- metadata
   const metaCard = h('div', { class: 'card' });
   metaCard.appendChild(h('h2', {}, 'Document control'));
@@ -1473,25 +2828,16 @@ function validate(doc, s) {
   const exemplars = (doc.blocks || []).filter(b => b.exemplar).length;
   out.push({ ok: exemplars === 0, label: exemplars ? `${exemplars} exemplar block${exemplars > 1 ? 's' : ''} still marked` : 'Exemplar text replaced' });
 
+  if ((s.language || 'en') !== 'en') {
+    const bh = buildDocNodes(doc, s).missingHi || [];
+    const nm = (s.language === 'mr' || s.language === 'both-mr') ? 'Marathi' : 'Hindi';
+    out.push({ ok: bh.length === 0, label: bh.length ? `${bh.length} block(s) have no ${nm} yet` : `${nm} present for every block` });
+  }
+
   const hasContent = (doc.blocks || []).some(b => (b.text && b.text.trim()) || (b.items && b.items.length) || (b.type === 'table'));
   out.push({ ok: hasContent, label: 'Document has content' });
 
   return out;
-}
-
-function openFinalise(doc, s) {
-  const issues = validate(doc, s);
-  const bad = issues.filter(i => !i.ok);
-  if (bad.length) {
-    alert('Not ready to finalise:\n\n' + bad.map(b => '• ' + b.label).join('\n'));
-    return;
-  }
-  if (!confirm('Finalise this document? It will be marked final and locked for editing.')) return;
-  doc.state = 'final';
-  doc.finalisedAt = Date.now();
-  putDoc(doc).then(() => audit('finalise', doc.id, doc.title));
-  toast('Finalised');
-  location.hash = `#/preview/${doc.id}`;
 }
 
 // ------------------------------------------------------------------ preview
@@ -1509,8 +2855,25 @@ async function renderPreviewView(main, id) {
       h('div', { class: 'small' }, doc.title)),
     h('div', { class: 'row' },
       h('a', { class: 'btn sm', href: `#/doc/${doc.id}` }, 'Back to editor'),
-      h('button', { class: 'btn sm primary', onclick: () => { if (bad.length) { alert('Fix these first:\n\n' + bad.map(b => '• ' + b.label).join('\n')); return; } printDoc(doc, s); } }, 'Print / Save PDF')));
+      h('button', { class: 'btn sm primary', onclick: () => {
+        if (!canExport(doc)) { alert('This document is ' + STATE_LABEL[docState(doc)].toLowerCase() + ' and cannot be exported.'); return; }
+        if (bad.length) { alert('Fix these first:\n\n' + bad.map(b => '• ' + b.label).join('\n')); return; }
+        printDoc(doc, s);
+      } }, 'Print / Save PDF')));
   main.appendChild(head);
+
+  const left = graceLeft(doc);
+  if (left !== null && left > 0) {
+    main.appendChild(h('div', { class: 'card', style: 'border-color:#e7c7a8;background:#fffaf4' },
+      h('strong', {}, 'Superseded — printable for ' + left + ' more day' + (left === 1 ? '' : 's') + '.'),
+      h('p', { class: 'small', style: 'margin:8px 0 0' }, 'A newer version has been published. Replace printed copies, then this one stops printing.')));
+  }
+
+  if (!canExport(doc)) {
+    main.appendChild(h('div', { class: 'card', style: 'border-color:#d9b3a3;background:#fdf1ea' },
+      h('strong', {}, 'This document is ' + STATE_LABEL[docState(doc)].toLowerCase() + ' and cannot be exported.'),
+      h('p', { class: 'small', style: 'margin:8px 0 0' }, 'Export is blocked for superseded and obsolete documents, so an old copy cannot be printed and filed by mistake. Duplicate it to create a current version.')));
+  }
 
   if (bad.length) {
     main.appendChild(h('div', { class: 'card', style: 'border-color:#e7c7a8;background:#fffaf4' },
@@ -1533,6 +2896,631 @@ function debounce(fn, ms) {
 }
 
 
+/* ---------------------------------------------------------------- diff */
+// A word-level diff, small enough to read and honest about what it does: common
+// prefix and suffix are matched exactly, and whatever sits between them is shown
+// as the change. It is not a minimal edit script, and it does not pretend to be.
+function diffText(oldText, newText) {
+  const a = String(oldText == null ? '' : oldText);
+  const b = String(newText == null ? '' : newText);
+  if (a === b) return { same: true, prefix: a, oldMid: '', newMid: '', suffix: '' };
+
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  let j = 0;
+  while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+
+  return {
+    same: false,
+    prefix: a.slice(0, i),
+    oldMid: a.slice(i, a.length - j),
+    newMid: b.slice(i, b.length - j),
+    suffix: j ? a.slice(a.length - j) : ''
+  };
+}
+
+function blockText(b) {
+  if (!b) return '';
+  if (b.type === 'list') return (b.items || []).join('\n');
+  if (b.type === 'table') return (b.cols || []).join(' | ') + '\n' + (b.rows || []).map(r => (r || []).join(' | ')).join('\n');
+  return b.text || '';
+}
+
+// Compare two versions of the same document. Blocks are matched by position,
+// because that is how a person reads two drafts side by side.
+function diffDocs(oldDoc, newDoc) {
+  const out = [];
+  const metaKeys = [
+    ['document_id', 'Document ID'], ['version', 'Version'], ['issue_date', 'Issue date'],
+    ['review_date', 'Review date'], ['effective_date', 'Effective date'],
+    ['document_owner', 'Owner'], ['prepared_by', 'Prepared by'], ['reviewed_by', 'Reviewed by'],
+    ['approved_by', 'Approved by'], ['supersedes', 'Supersedes'], ['committee', 'Committee']
+  ];
+  const om = (oldDoc && oldDoc.meta) || {};
+  const nm = (newDoc && newDoc.meta) || {};
+  metaKeys.forEach(([k, label]) => {
+    const a = String(om[k] == null ? '' : om[k]);
+    const b = String(nm[k] == null ? '' : nm[k]);
+    if (a !== b) out.push({ kind: 'meta', label, old: a, new: b });
+  });
+
+  const ob = (oldDoc && oldDoc.blocks) || [];
+  const nb = (newDoc && newDoc.blocks) || [];
+  const max = Math.max(ob.length, nb.length);
+  for (let i = 0; i < max; i++) {
+    const a = ob[i], b = nb[i];
+    if (!a) { out.push({ kind: 'added', index: i, text: blockText(b) }); continue; }
+    if (!b) { out.push({ kind: 'removed', index: i, text: blockText(a) }); continue; }
+    const ta = blockText(a), tb = blockText(b);
+    if (ta === tb && a.type === b.type) continue;
+    if (a.type !== b.type) { out.push({ kind: 'replaced', index: i, old: ta, new: tb, oldType: a.type, newType: b.type }); continue; }
+    out.push({ kind: 'changed', index: i, diff: diffText(ta, tb) });
+  }
+  return out;
+}
+
+/* ---------------------------------------------------------------- ui strings */
+// Only the strings listed here are translated. Everything else stays English,
+// and the app does not pretend otherwise.
+const UI = {
+  en: {
+    home: 'Home', library: 'Library', set: 'Set', coverage: 'Coverage', settings: 'Settings',
+    draft: 'Draft', review: 'Under review', approved: 'Approved', published: 'Published',
+    superseded: 'Superseded', obsolete: 'Obsolete',
+    preview: 'Preview', compare: 'Compare', print: 'Print / Save PDF', use: 'Use'
+  },
+  hi: {
+    home: 'होम', library: 'लाइब्रेरी', set: 'सेट', coverage: 'कवरेज', settings: 'सेटिंग्स',
+    draft: 'ड्राफ्ट', review: 'समीक्षा के अंतर्गत', approved: 'स्वीकृत', published: 'प्रकाशित',
+    superseded: 'अतिस्थापित', obsolete: 'अप्रचलित',
+    preview: 'पूर्वावलोकन', compare: 'तुलना', print: 'प्रिंट / पीडीएफ सहेजें', use: 'उपयोग'
+  }
+};
+
+let UI_LANG = 'en';
+function setUiLang(lang) { UI_LANG = lang === 'hi' ? 'hi' : 'en'; }
+function t(key) { return (UI[UI_LANG] && UI[UI_LANG][key]) || UI.en[key] || key; }
+
+/* ---------------------------------------------------------------- repertory */
+// The case record has a repertorisation table and no engine behind it. This is the
+// engine. No rubric data ships with the app: the repertory texts worth using are
+// public domain but the compilations in this estate are GPL or attribution-bound,
+// so the doctor brings their own text and pastes it in. See data/SOURCE.md.
+function normaliseRemedy(name) {
+  return String(name || '').trim().toUpperCase().replace(/\s+/g, ' ').slice(0, 24);
+}
+
+// Accepts lines of the form:  rubric text | ARN 3, BELL 2, PULS 1
+// or tab separated, or comma separated between remedies. Grades are 1–3.
+function parseRubrics(text) {
+  const out = [];
+  String(text || '').split(/\r?\n/).forEach(line => {
+    const raw = line.trim();
+    if (!raw || raw.startsWith('#')) return;
+    const parts = raw.split(/\s*[|\t]\s*/);
+    if (parts.length < 2) return;
+    const rubric = parts[0].trim();
+    const remedies = {};
+    parts.slice(1).join(',').split(',').forEach(chunk => {
+      const m = chunk.trim().match(/^([A-Za-z][A-Za-z .'\-]*?)\s*[:\s]\s*([1-3])$/);
+      if (!m) return;
+      const key = normaliseRemedy(m[1]);
+      if (key) remedies[key] = Math.max(remedies[key] || 0, Number(m[2]));
+    });
+    if (rubric && Object.keys(remedies).length) out.push({ rubric, remedies });
+  });
+  return out;
+}
+
+// Grade-weighted scoring. The engine itself is repertory-kit.js, the estate's own
+// scoring core, vendored here so there is one implementation and not two. This
+// adapter converts the app's rubric shape into the kit's and back again.
+function scoreRepertorisation(rubrics) {
+  const g = typeof self !== 'undefined' ? self : (typeof window !== 'undefined' ? window : {});
+  const RK = g.Repertory || (typeof require === 'function' ? require('./repertory-kit.js') : null);
+  const list = (rubrics || []).filter(r => r && r.remedies);
+
+  if (RK && typeof RK.analyse === 'function') {
+    const kit = list.map(r => ({
+      name: r.rubric || r.name || '',
+      remedies: Object.keys(r.remedies).map(k => [k, Number(r.remedies[k]) || 1])
+    }));
+    const out = RK.analyse(kit);
+    return out.remedies.map(row => ({
+      remedy: row.remedy,
+      total: row.total,
+      coverage: row.count,
+      of: out.rubricCount,
+      top: Math.max.apply(null, row.rubrics.map(x => x.grade)),
+      breadth: out.rubricCount ? Math.round((row.count / out.rubricCount) * 100) : 0
+    }));
+  }
+
+  // Fallback if the kit has not loaded: the same arithmetic, in eight lines.
+  const byRemedy = new Map();
+  list.forEach(r => {
+    Object.keys(r.remedies).forEach(rem => {
+      const grade = Number(r.remedies[rem]) || 0;
+      if (!grade) return;
+      if (!byRemedy.has(rem)) byRemedy.set(rem, { remedy: rem, total: 0, coverage: 0, grades: [] });
+      const row = byRemedy.get(rem);
+      row.total += grade; row.coverage += 1; row.grades.push(grade);
+    });
+  });
+  const rows = [...byRemedy.values()].map(r => ({
+    remedy: r.remedy, total: r.total, coverage: r.coverage, of: list.length,
+    top: Math.max.apply(null, r.grades),
+    breadth: list.length ? Math.round((r.coverage / list.length) * 100) : 0
+  }));
+  rows.sort((a, b) => b.total - a.total || b.coverage - a.coverage || a.remedy.localeCompare(b.remedy));
+  return rows;
+}
+
+/* ---------------------------------------------------------------- translations */
+// What is translated and what is not, counted rather than estimated, so the
+// remaining work is a number somebody can plan against.
+function translationStats(packs) {
+  const out = [];
+  (packs || []).forEach(pk => {
+    let blocks = 0, hi = 0, mr = 0, docsHi = 0, docsMr = 0;
+    (pk.templates || []).forEach(t => {
+      let anyHi = false, anyMr = false;
+      (t.blocks || []).forEach(b => {
+        if (b.type === 'table') return;                    // tables are not translated yet
+        const hasEn = (b.text && String(b.text).trim()) || (b.items && b.items.length);
+        if (!hasEn) return;
+        blocks++;
+        const h = (b.text_hi && String(b.text_hi).trim()) || (b.items_hi && b.items_hi.length);
+        const m = (b.text_mr && String(b.text_mr).trim()) || (b.items_mr && b.items_mr.length);
+        if (h) { hi++; anyHi = true; }
+        if (m) { mr++; anyMr = true; }
+      });
+      if (anyHi) docsHi++;
+      if (anyMr) docsMr++;
+    });
+    out.push({
+      id: pk.id, name: pk.name, templates: (pk.templates || []).length,
+      blocks, hi, mr,
+      docsHi, docsMr,
+      hiPct: blocks ? Math.round((hi / blocks) * 100) : 0,
+      mrPct: blocks ? Math.round((mr / blocks) * 100) : 0
+    });
+  });
+  return out;
+}
+
+/* ---------------------------------------------------------------- repertory data */
+// The Boericke pack is 528 KB, so it is not in the first paint: it is injected as a
+// script the first time someone opens a repertorisation panel.
+// Two sources, both CC0 / public domain. Boericke carries grades; Hering's does not,
+// because the library's OCR did not capture italics and bold, so it can be searched
+// but not scored — the panel says so rather than treating every link as grade 1.
+// One source ships. The open JSON library was audited for a second (see
+// data/SOURCE.md): its repertory books carry no grades — the OCR did not capture the
+// italics and bold that mark them — and the rubric text is noisy, so they cannot
+// rank remedies. tools/import-repertory.py converts any of its CC0 books if a better
+// extraction turns up.
+const REP_SOURCES = [
+  { id: 'boericke', name: "Boericke's Clinical Repertory (1927)", file: 'packs/repertory-boericke.pack.js', graded: true }
+];
+
+let REP_CHOSEN = null;
+const REP_CACHE = {};
+const REP_PENDING = {};
+
+function loadRepertory(src) {
+  const file = src || REP_SOURCES[0].file;
+  if (REP_CACHE[file]) return Promise.resolve(REP_CACHE[file]);
+  const g = typeof self !== 'undefined' ? self : (typeof window !== 'undefined' ? window : {});
+  if (g.ABHILEKH_REPERTORY && file === REP_SOURCES[0].file) { REP_CACHE[file] = g.ABHILEKH_REPERTORY; return Promise.resolve(REP_CACHE[file]); }
+  if (REP_PENDING[file]) return REP_PENDING[file];
+  REP_PENDING[file] = new Promise((resolve, reject) => {
+    if (typeof document === 'undefined') { reject(new Error('No document to load the repertory into.')); return; }
+    // snapshot the globals so the one this file adds can be identified, rather than
+    // falling back to whichever repertory happened to load first
+    const before = Object.keys(g).filter(k => k.indexOf('ABHILEKH_REPERTORY') === 0);
+    const el = document.createElement('script');
+    el.src = file;
+    el.onload = () => {
+      const added = Object.keys(g)
+        .filter(k => k.indexOf('ABHILEKH_REPERTORY') === 0 && before.indexOf(k) === -1)
+        .map(k => g[k])
+        .filter(v => v && v.rubrics);
+      const loaded = added[0] || (file === REP_SOURCES[0].file ? g.ABHILEKH_REPERTORY : null);
+      if (loaded) { REP_CACHE[file] = loaded; resolve(loaded); }
+      else reject(new Error('The repertory file loaded but carried no data.'));
+    };
+    el.onerror = () => reject(new Error('The repertory file could not be loaded: ' + file));
+    document.head.appendChild(el);
+  });
+  return REP_PENDING[file];
+}
+
+// Search the repertory. Chapter filter, word AND, and a cap so the list stays usable.
+function searchRepertory(rep, query, chapterIndex, limit) {
+  if (!rep || !Array.isArray(rep.rubrics)) return [];
+  const q = String(query || '').trim().toLowerCase();
+  const terms = q ? q.split(/\s+/).filter(Boolean) : [];
+  const out = [];
+  for (const row of rep.rubrics) {
+    const [c, text, links] = row;
+    if (chapterIndex != null && chapterIndex >= 0 && c !== chapterIndex) continue;
+    const low = String(text).toLowerCase();
+    if (terms.length && !terms.every(t => low.includes(t))) continue;
+    out.push({ chapter: c, text: text, links: links });
+    if (out.length >= (limit || 60)) break;
+  }
+  return out;
+}
+
+// Turn one repertory rubric into the engine's {rubric, remedies} shape.
+function rubricToCase(rep, row) {
+  const remedies = {};
+  (row.links || []).forEach(([idx, grade]) => {
+    const name = (rep.remedies || [])[idx];
+    if (name) remedies[normaliseRemedy(name)] = Number(grade) || 1;
+  });
+  return { rubric: row.text, remedies };
+}
+
+/* ---------------------------------------------------------------- search */
+// Search across what is actually written, not just titles: metadata, paragraphs,
+// list items and table cells. Client-side, no index to maintain, and it says how
+// many documents it looked at so an empty result is not mistaken for "nothing here".
+function docHaystack(doc) {
+  const parts = [doc.title, doc.category, doc.chapter, doc.code];
+  const m = doc.meta || {};
+  ['document_id', 'document_owner', 'prepared_by', 'reviewed_by', 'approved_by', 'committee', 'supersedes']
+    .forEach(k => { if (m[k]) parts.push(String(m[k])); });
+  (doc.blocks || []).forEach(b => {
+    if (b.text) parts.push(b.text);
+    if (b.text_hi) parts.push(b.text_hi);
+    if (Array.isArray(b.items)) b.items.forEach(i => parts.push(i));
+    if (Array.isArray(b.items_hi)) b.items_hi.forEach(i => parts.push(i));
+    if (Array.isArray(b.cols)) b.cols.forEach(c => parts.push(String(c)));
+    if (Array.isArray(b.rows)) b.rows.forEach(r => (r || []).forEach(c => parts.push(String(c))));
+  });
+  return parts.join(' \n ');
+}
+
+function searchDocs(docs, query) {
+  const q = String(query || '').trim().toLowerCase();
+  if (!q) return { query: '', hits: [], scanned: (docs || []).length };
+  const terms = q.split(/\s+/).filter(Boolean);
+  const hits = [];
+  (docs || []).forEach(doc => {
+    const hay = docHaystack(doc).toLowerCase();
+    const title = String(doc.title || '').toLowerCase();
+    if (!terms.every(t => hay.includes(t))) return;
+    let score = 0;
+    if (hay.includes(q)) score += 20;            // the whole phrase, as typed
+    terms.forEach(t => { if (title.includes(t)) score += 5; });
+    score += terms.filter(t => hay.includes(t)).length;
+    // a short snippet around the first term that is not in the title
+    const at = Math.max(0, hay.indexOf(terms[0]));
+    const snippet = hay.slice(Math.max(0, at - 40), at + 120).replace(/\s+/g, ' ').trim();
+    hits.push({ doc, score, snippet });
+  });
+  hits.sort((a, b) => b.score - a.score || (b.doc.updatedAt || 0) - (a.doc.updatedAt || 0));
+  return { query: q, hits, scanned: (docs || []).length };
+}
+
+/* ---------------------------------------------------------------- registers */
+// A register is not a new kind of document: it is the rows already written in the
+// forms of one type, gathered in one place. This reads them rather than asking
+// anyone to type them twice.
+function compileRegister(docs, templateId, packId) {
+  const same = (docs || []).filter(d => d.templateId === templateId && (!packId || d.packId === packId));
+  if (!same.length) return { cols: [], rows: [], count: 0, considered: 0 };
+
+  const tables = d => (d.blocks || []).filter(b => b.type === 'table' && Array.isArray(b.cols) && b.cols.length);
+  const filled = t => (t.rows || []).some(r => (r || []).some(c => String(c == null ? '' : c).trim()));
+
+  // Which table did people actually fill? Count, per table position, how many
+  // documents have a filled row there, and take the winner. A form can carry a
+  // key-and-value block and a list; the list is the one that becomes a register.
+  const scores = [];
+  same.forEach(d => {
+    tables(d).forEach((t, i) => {
+      if (!scores[i]) scores[i] = { filled: 0, cols: t.cols.slice() };
+      if (filled(t)) scores[i].filled++;
+    });
+  });
+  let best = -1, bestScore = 0;
+  scores.forEach((sc, i) => {
+    if (!sc) return;
+    if (sc.filled > bestScore || (sc.filled === bestScore && sc.cols.length > (scores[best] ? scores[best].cols.length : 0))) {
+      best = i; bestScore = sc.filled;
+    }
+  });
+  if (best < 0) return { cols: [], rows: [], count: 0, considered: same.length };
+
+  const cols = scores[best].cols;
+  const rows = [];
+  same.forEach(d => {
+    const t = tables(d)[best];
+    if (!t) return;
+    const cells = (t.rows || []).find(r => (r || []).some(c => String(c == null ? '' : c).trim()));
+    if (!cells) return;
+    const row = cols.map((_, i) => String(cells[i] == null ? '' : cells[i]).trim());
+    if (!row.some(Boolean)) return;
+    rows.push(row);
+  });
+
+  return {
+    cols: ['Document ID', 'Issued'].concat(cols),
+    rows: rows.map((r, i) => {
+      const d = same[i] || {};
+      return [(d.meta && d.meta.document_id) || '', (d.meta && d.meta.issue_date) || ''].concat(r);
+    }),
+    count: rows.length,
+    considered: same.length,
+    tableIndex: best
+  };
+}
+
+/* ---------------------------------------------------------------- actions */
+// Committee minutes already carry the actions. The action-taken report is the same
+// rows, gathered across meetings, so it is read rather than retyped.
+const ACTION_HINTS = ['action', 'responsibility', 'target', 'owner', 'status'];
+
+function looksLikeActions(cols) {
+  const joined = (cols || []).join(' ').toLowerCase();
+  const hits = ACTION_HINTS.filter(h => joined.includes(h)).length;
+  return hits >= 2;
+}
+
+function compileActions(docs, templateId, packId) {
+  const same = (docs || []).filter(d => d.templateId === templateId && (!packId || d.packId === packId));
+  if (!same.length) return { cols: [], rows: [], count: 0, considered: 0 };
+
+  const rows = [];
+  let width = 0;
+  same.forEach(d => {
+    const tables = (d.blocks || []).filter(b => b.type === 'table' && Array.isArray(b.cols) && b.cols.length);
+    const t = tables.find(x => looksLikeActions(x.cols));
+    if (!t) return;
+    width = Math.max(width, t.cols.length);
+    (t.rows || []).forEach(r => {
+      const cells = (r || []).map(c => String(c == null ? '' : c).trim());
+      if (!cells.some(Boolean)) return;                     // a blank template row
+      if (!cells.slice(1).some(Boolean)) return;            // only a serial number
+      rows.push({
+        docId: (d.meta && d.meta.document_id) || '',
+        date: (d.meta && d.meta.issue_date) || '',
+        cells
+      });
+    });
+  });
+
+  if (!rows.length) return { cols: [], rows: [], count: 0, considered: same.length };
+
+  const sample = same.find(d => (d.blocks || []).some(b => b.type === 'table' && looksLikeActions(b.cols)));
+  const sampleTable = (sample.blocks || []).find(b => b.type === 'table' && looksLikeActions(b.cols));
+  const cols = ['Meeting', 'Document ID'].concat(sampleTable.cols);
+
+  return {
+    cols,
+    rows: rows.map(r => {
+      const padded = r.cells.slice();
+      while (padded.length < width) padded.push('');
+      return [r.date, r.docId].concat(padded);
+    }),
+    count: rows.length,
+    considered: same.length
+  };
+}
+
+/* ---------------------------------------------------------------- first run */
+// Three screens between an empty install and a printed document: who the hospital
+// is, who signs, and which standard to build. Everything is skippable, because a
+// person may only want to change one of them.
+function setupProgress(settings, docs) {
+  const h = settings.hospital || {};
+  const people = settings.people || [];
+  const hasIdentity = !!(h.name && h.shortName);
+  const hasSigners = people.filter(p => ['superintendent', 'deputy_superintendent', 'quality_manager', 'principal'].includes(p.role)).length >= 2;
+  const hasDocs = (docs || []).length > 0;
+  return {
+    hasIdentity, hasSigners, hasDocs,
+    step: !hasIdentity ? 1 : (!hasSigners ? 2 : (!hasDocs ? 3 : 4)),
+    complete: hasIdentity && hasSigners && hasDocs
+  };
+}
+
+/* ---------------------------------------------------------------- bulk create */
+// Starting from nothing, a hospital needs ninety documents, not ninety clicks. This
+// creates one document per template in a pack, skipping any that already exist, so
+// running it twice does not duplicate the library.
+async function createPackDocuments(pack, settings, opts) {
+  const options = opts || {};
+  const existing = await listDocs();
+  const have = new Set(existing.map(d => d.packId + '::' + d.templateId));
+  const wanted = (pack.templates || []).filter(t => (options.coreOnly ? t.core : true));
+  const made = [];
+  const skipped = [];
+
+  for (const t of wanted) {
+    const key = pack.id + '::' + t.id;
+    if (have.has(key)) { skipped.push(t.title); continue; }
+    const seq = existing.filter(d => d.templateId === t.id).length + made.filter(d => d.templateId === t.id).length + 1;
+    const doc = shapeDoc(t, settings, seq, pack.id);
+    if (options.department) doc.meta.department = options.department;
+    await putDoc(doc);
+    made.push(doc);
+  }
+
+  await audit('create.bulk', pack.id, made.length + ' documents created, ' + skipped.length + ' already present');
+  return { made: made.length, skipped: skipped.length, ids: made.map(d => d.id) };
+}
+
+/* ---------------------------------------------------------------- duplicate */
+// To revise an approved document you make a new version, not an edit. The new one
+// starts in draft, carries the old one's text, and records what it supersedes.
+async function duplicateDoc(doc, settings) {
+  const all = await listDocs();
+  const seq = all.filter(d => d.templateId === doc.templateId).length + 1;
+  const parts = String((doc.meta && doc.meta.version) || '1.0').split('.');
+  const major = Number(parts[0]) || 1;
+  const minor = Number(parts[1]) || 0;
+
+  const copy = JSON.parse(JSON.stringify(doc));
+  copy.id = uid();
+  copy.state = 'draft';
+  copy.createdAt = Date.now();
+  copy.updatedAt = Date.now();
+  copy.publishedAt = null;
+  copy.supersededAt = null;
+  copy.supersededBy = null;
+  copy.meta.version = major + '.' + (minor + 1);
+  copy.meta.document_id = makeDocId(settings, doc.code, seq);
+  copy.meta.supersedes = (doc.meta && doc.meta.document_id) || '';
+  copy.meta.issue_date = new Date().toISOString().slice(0, 10);
+  copy.meta.review_date = new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10);
+  copy.meta.effective_date = copy.meta.issue_date;
+  copy.duplicatedFrom = doc.id;
+
+  await putDoc(copy);
+  await audit('duplicate', copy.id, 'from ' + doc.id + ' (' + copy.meta.document_id + ')');
+  return copy;
+}
+
+/* ---------------------------------------------------------------- workflow */
+// The six states the brief asks for. A document is not "done" because the text
+// is written; it is done when it has been reviewed, approved and published.
+const STATES = ['draft', 'review', 'approved', 'published', 'superseded', 'obsolete'];
+
+const STATE_LABEL = {
+  draft: 'Draft',
+  review: 'Under review',
+  approved: 'Approved',
+  published: 'Published',
+  superseded: 'Superseded',
+  obsolete: 'Obsolete',
+  final: 'Published'          // legacy value from 0.1–0.6, treated as published
+};
+
+function stateLabel(doc) {
+  const st = docState(doc);
+  return t(st) || STATE_LABEL[st] || 'Draft';
+}
+
+const STATE_NEXT = {
+  draft: ['review', 'obsolete'],
+  review: ['approved', 'draft'],
+  approved: ['published', 'review'],
+  published: ['superseded', 'obsolete'],
+  superseded: ['obsolete'],
+  obsolete: [],
+  final: ['superseded', 'obsolete']
+};
+
+function docState(doc) {
+  const st = (doc && doc.state) || 'draft';
+  return st === 'final' ? 'published' : st;
+}
+
+const GRACE_DAYS = 30;
+
+// A superseded document stays downloadable for thirty days, so a ward with a
+// printed copy on the wall has time to replace it. Obsolete is immediate.
+function graceLeft(doc) {
+  if (docState(doc) !== 'superseded') return null;
+  const at = doc.supersededAt || doc.stateChangedAt || 0;
+  if (!at) return GRACE_DAYS;
+  const used = Math.floor((Date.now() - at) / 86400000);
+  return Math.max(0, GRACE_DAYS - used);
+}
+
+function canExport(doc) {
+  const st = docState(doc);
+  if (st === 'obsolete') return false;
+  if (st === 'superseded') { const left = graceLeft(doc); return left !== null && left > 0; }
+  return true;
+}
+
+function canEdit(doc) {
+  return ['draft', 'review'].includes(docState(doc));
+}
+
+async function setState(doc, to, settings) {
+  const from = docState(doc);
+  if (to === 'published') {
+    if (!canPublish(settings)) {
+      throw new Error('Publishing needs an approver. Set who you are, and a role of Superintendent or Principal, in Settings > Data.');
+    }
+  }
+  if (!STATES.includes(to)) throw new Error('Unknown state: ' + to);
+  if (!(STATE_NEXT[from] || []).includes(to)) throw new Error('Cannot go from ' + from + ' to ' + to);
+  doc.state = to;
+  doc.stateChangedAt = Date.now();
+  if (to === 'published') doc.publishedAt = Date.now();
+  await putDoc(doc);
+  await audit('state', doc.id, from + ' -> ' + to);
+
+  if (to === 'published') {
+    // publishing a new version supersedes the previous published one
+    const all = await listDocs();
+    for (const other of all) {
+      if (other.id === doc.id) continue;
+      if (other.templateId === doc.templateId && other.packId === doc.packId && docState(other) === 'published') {
+        other.state = 'superseded';
+        other.supersededBy = doc.id;
+        other.stateChangedAt = Date.now();
+        other.supersededAt = Date.now();
+        await putDoc(other);
+        await audit('state', other.id, 'published -> superseded by ' + doc.id);
+      }
+    }
+  }
+  return doc;
+}
+
+// Who may publish. Interface-level only: a browser cannot prove who is at the
+// keyboard, and the README says so.
+const APPROVER_ROLES = ['superintendent', 'principal'];
+
+function canPublish(settings) {
+  const a = (settings && settings.actingAs) || {};
+  return !!a.name && APPROVER_ROLES.includes(a.role);
+}
+
+function nextStates(doc) {
+  return STATE_NEXT[docState(doc)] || [];
+}
+
+/* ---------------------------------------------------------------- id clashes */
+// Two offline machines will both issue HOSP-QM-001. On import, that is a real
+// clash and the app says so rather than quietly holding two documents with one
+// number.
+function findIdCollisions(incoming, existing) {
+  const byId = new Map();
+  (existing || []).forEach(d => { if (d && d.meta && d.meta.document_id) byId.set(d.meta.document_id, d); });
+  const clashes = [];
+  (incoming || []).forEach(d => {
+    const id = d && d.meta && d.meta.document_id;
+    if (!id) return;
+    const other = byId.get(id);
+    if (other && other.id !== d.id) clashes.push({ documentId: id, existing: other, incoming: d });
+  });
+  return clashes;
+}
+
+// Give an incoming document a number that is free, keeping the same prefix.
+function renumber(doc, taken, seq) {
+  const id = (doc.meta && doc.meta.document_id) || 'HOSP-DOC-001';
+  const parts = id.split('-');
+  const tail = parts.pop();
+  const prefix = parts.join('-');
+  const n = String(seq || 1).padStart(tail.length, '0');
+  let candidate = prefix + '-' + n;
+  let i = 1;
+  while (taken.has(candidate)) { i++; candidate = prefix + '-' + String(i).padStart(tail.length, '0'); }
+  taken.add(candidate);
+  doc.meta.document_id = candidate;
+  return candidate;
+}
+
 /* ---------------------------------------------------------------- ids & docs */
 function makeDocId(settings, code, n) {
   const short = (((settings.hospital && settings.hospital.shortName) || 'HOSP')
@@ -1545,6 +3533,10 @@ function shapeDoc(template, settings, seq, packId) {
   const review = new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10);
   const pick = role => (settings.people || []).find(p => p.role === role) || {};
   const prep = pick('quality_manager'), rev = pick('deputy_superintendent'), appr = pick('superintendent');
+  // a template that speaks about a committee gets the first one by default, so the
+  // document is not born with three unresolved fields
+  const usesCommittee = (template.blocks || []).some(b => /\{committee_/.test(JSON.stringify(b)));
+  const firstCommittee = ((settings.committees || [])[0] || {}).name || '';
   return {
     id: uid(),
     packId: packId || 'homoeopathy-nch',
@@ -1566,7 +3558,9 @@ function shapeDoc(template, settings, seq, packId) {
       prepared_by: prep.name || '', prepared_desig: prep.designation || '',
       reviewed_by: rev.name || '', reviewed_desig: rev.designation || '',
       approved_by: appr.name || '', approved_desig: appr.designation || '',
-      supersedes: ''
+      supersedes: '',
+      committee: usesCommittee ? firstCommittee : '',
+      department: ''
     },
     blocks: template.blocks.map(b => JSON.parse(JSON.stringify(b)))
   };
@@ -1599,6 +3593,110 @@ function validatePack(pack) {
     });
   });
   return errors;
+}
+
+/* ---------------------------------------------------------------- reminders */
+// No server means no email. A calendar file is what actually gets looked at.
+function buildICS(docs, settings) {
+  const pad = n => String(n).padStart(2, '0');
+  const stamp = d => d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + '00Z';
+  const esc = t => String(t || '').replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
+
+  const events = [];
+  docs.forEach(d => {
+    const due = d.meta && d.meta.review_date;
+    if (!due) return;
+    const day = String(due).replace(/-/g, '');
+    events.push([
+      'BEGIN:VEVENT',
+      'UID:' + d.id + '@abhilekh',
+      'DTSTAMP:' + stamp(new Date()),
+      'DTSTART;VALUE=DATE:' + day,
+      'DTEND;VALUE=DATE:' + day,
+      'SUMMARY:' + esc('Review: ' + (d.meta.document_id || '') + ' ' + d.title),
+      'DESCRIPTION:' + esc('Document review due. Version ' + (d.meta.version || '1.0') + '. State: ' + STATE_LABEL[docState(d)] + '.'),
+      'BEGIN:VALARM', 'TRIGGER:-P30D', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc('Review in 30 days: ' + d.title), 'END:VALARM',
+      'END:VEVENT'
+    ].join('\r\n'));
+  });
+
+  (settings.licences || []).forEach(l => {
+    if (!l.expiry) return;
+    const day = String(l.expiry).replace(/-/g, '');
+    events.push([
+      'BEGIN:VEVENT',
+      'UID:licence-' + esc(l.type) + '-' + day + '@abhilekh',
+      'DTSTAMP:' + stamp(new Date()),
+      'DTSTART;VALUE=DATE:' + day,
+      'DTEND;VALUE=DATE:' + day,
+      'SUMMARY:' + esc('Licence expires: ' + (l.type || 'Licence') + ' ' + (l.number || '')),
+      'DESCRIPTION:' + esc('Issued by ' + (l.authority || '') + '. Renewal owner: ' + (l.owner || '') + '.'),
+      'BEGIN:VALARM', 'TRIGGER:-P90D', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc('Licence expires in 90 days: ' + l.type), 'END:VALARM',
+      'END:VEVENT'
+    ].join('\r\n'));
+  });
+
+  return [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Abhilekh//Reminders//EN',
+    'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'X-WR-CALNAME:Abhilekh reminders'
+  ].concat(events).concat(['END:VCALENDAR']).join('\r\n') + '\r\n';
+}
+
+/* ---------------------------------------------------------------- print-all */
+// A browser cannot write a PDF without the print dialog. What it can do is hand
+// you one file that prints the whole set in a single job, with the pagination
+// already done — the pages are built here, serialised, and shipped as static
+// HTML with the stylesheet inlined.
+function collectPrintCss() {
+  const g = typeof self !== 'undefined' ? self : (typeof window !== 'undefined' ? window : {});
+  if (g.ABHILEKH_CSS) return g.ABHILEKH_CSS;   // reliable on file://, where cssRules is blocked
+  let out = '';
+  try {
+    for (const sheet of Array.from(document.styleSheets)) {
+      let rules;
+      try { rules = sheet.cssRules; } catch (e) { continue; }
+      if (!rules) continue;
+      for (const rule of Array.from(rules)) out += rule.cssText + '\n';
+    }
+  } catch (e) { /* a cross-origin sheet would be skipped, and there are none */ }
+  return out;
+}
+
+function buildPrintAllHTML(docs, settings) {
+  const g = typeof self !== 'undefined' ? self : (typeof window !== 'undefined' ? window : {});
+  const root = document.getElementById('printroot');
+  if (!root) throw new Error('No print root on the page.');
+  root.innerHTML = '';
+  let pages = 0;
+  docs.forEach(doc => {
+    g.__abhilekh_ctx = { doc, settings };
+    const { nodes } = buildDocNodes(doc, settings);
+    pages += paginate(nodes, root, { append: true }).length;
+  });
+  const body = root.innerHTML;
+  root.innerHTML = '';
+
+  const css = collectPrintCss();
+  const title = (settings.hospital && settings.hospital.name ? settings.hospital.name + ' — ' : '') + 'document set';
+
+  return [
+    '<!DOCTYPE html>',
+    '<html lang="en"><head><meta charset="utf-8">',
+    '<title>' + title.replace(/</g, '&lt;') + '</title>',
+    '<style>' + css + '</style>',
+    '<style>body{margin:0;background:#e9edee}#printroot{position:static;left:auto}',
+    '.bar{position:fixed;top:0;left:0;right:0;background:#12232b;color:#fff;padding:10px 16px;font:14px -apple-system,Segoe UI,Arial,sans-serif;z-index:9}',
+    '.bar button{margin-left:12px;padding:6px 12px;border-radius:6px;border:0;background:#0f6e6e;color:#fff;font-weight:600;cursor:pointer}',
+    '.pad{height:52px}',
+    '@media print{.bar,.pad{display:none}}',
+    '</style>',
+    '</head><body>',
+    '<div class="bar">' + docs.length + ' document(s), ' + pages + ' A4 page(s). <button onclick="window.print()">Print / Save PDF</button></div>',
+    '<div class="pad"></div>',
+    '<div id="printroot">' + body + '</div>',
+    '</body></html>'
+  ].join('\n');
 }
 
 /* ---------------------------------------------------------------- a whole set */
@@ -1646,6 +3744,10 @@ function buildSetZip(docs, settings) {
     const file = safeName(d.meta.document_id + ' ' + d.title) + '.json';
     files.push({ name: folder + '/' + file, data: JSON.stringify(d, null, 1) });
   });
+  try {
+    files.push({ name: 'print-all.html', data: buildPrintAllHTML(docs, settings) });
+  } catch (e) { /* the JSON is still a usable archive if this fails */ }
+
   files.push({
     name: 'HOW-TO-PRINT.txt',
     data: [
@@ -1653,14 +3755,23 @@ function buildSetZip(docs, settings) {
       'Exported: ' + new Date().toISOString(),
       'Documents: ' + docs.length,
       '',
-      'Each .json file in this archive is one document. To turn them into PDFs:',
-      '  1. Open Abhilekh.',
-      '  2. Settings > Data > Restore from file, and merge the files you need.',
-      '  3. Open a document, choose Preview, then Print / Save PDF.',
-      '  4. Print at A4, margins None, browser headers and footers off.',
+      'Two ways to get the PDFs out of this archive.',
       '',
-      'The PDFs are not inside this archive because a browser cannot write one',
-      'without a print dialog. index.csv lists what should be in the submission.',
+      'A. The whole set in one job (recommended)',
+      '   1. Open print-all.html in Chrome or Edge. It is self-contained: the pages',
+      '      are already laid out, with the running header, footer and page numbers.',
+      '   2. Click Print / Save PDF. Choose A4, margins None, browser headers and',
+      '      footers OFF.',
+      '   3. Save. Every document in the set comes out in order, one after another.',
+      '',
+      'B. One document at a time',
+      '   1. Open Abhilekh, then Settings > Data > Restore from file, and merge the',
+      '      files you need.',
+      '   2. Open a document, choose Preview, then Print / Save PDF.',
+      '',
+      'The .json files are the documents themselves, so nothing is lost. A browser',
+      'cannot write a PDF file directly without the print dialog; that is the only',
+      'reason the PDFs are not already in this archive.',
       ''
     ].join('\n')
   });
@@ -1668,15 +3779,77 @@ function buildSetZip(docs, settings) {
 }
 
 /* ---------------------------------------------------------------- boot */
-function boot() {
+function renderLock(app) {
+  app.innerHTML = '';
+  const card = h('div', { class: 'card', style: 'max-width:460px;margin:60px auto' });
+  card.appendChild(h('h2', {}, 'Locked'));
+  card.appendChild(h('p', { class: 'small' }, 'This installation is encrypted. Enter the passphrase to open it.'));
+  const inp = h('input', { type: 'password', placeholder: 'Passphrase', autocomplete: 'current-password' });
+  const err = h('div', { class: 'small', style: 'color:var(--warn);min-height:20px;margin-top:6px' }, '');
+  const go = async () => {
+    err.textContent = '';
+    try {
+      await unlockWith(inp.value);
+      await startApp(document.getElementById('app'));
+    } catch (e) { err.textContent = e.message || 'Could not unlock.'; }
+  };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  card.appendChild(inp);
+  card.appendChild(err);
+  card.appendChild(h('button', { class: 'btn primary', style: 'margin-top:8px', onclick: go }, 'Unlock'));
+  card.appendChild(h('p', { class: 'small', style: 'margin-top:14px' }, 'There is no recovery. If the passphrase is lost, the data cannot be read — that is what encryption means. Keep a backup of the passphrase somewhere safe.'));
+  app.appendChild(card);
+}
+
+function renderSignIn(app, settings) {
+  app.innerHTML = '';
+  const card = h('div', { class: 'card', style: 'max-width:460px;margin:60px auto' });
+  card.appendChild(h('h2', {}, 'Who is using this?'));
+  card.appendChild(h('p', { class: 'small' }, 'Every change is recorded against a name. Your role decides what you can do.'));
+  const sel = h('select');
+  sel.appendChild(h('option', { value: '' }, 'Choose your name'));
+  (settings.users || []).forEach(u => sel.appendChild(h('option', { value: u.name }, u.name + ' — ' + roleLabel(u.role))));
+  const pin = h('input', { type: 'password', placeholder: 'PIN, if you set one', autocomplete: 'off' });
+  const err = h('div', { class: 'small', style: 'color:var(--warn);min-height:20px;margin-top:6px' }, '');
+  const go = async () => {
+    err.textContent = '';
+    try {
+      await signIn(sel.value || (sel.options[1] && sel.options[1].value) || '', pin.value);
+      location.reload();
+    } catch (e) { err.textContent = e.message; }
+  };
+  pin.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  card.appendChild(h('label', { class: 'field' }, h('span', {}, 'Name'), sel));
+  card.appendChild(h('label', { class: 'field' }, h('span', {}, 'PIN'), pin));
+  card.appendChild(err);
+  card.appendChild(h('button', { class: 'btn primary', style: 'margin-top:8px', onclick: go }, 'Sign in'));
+  app.appendChild(card);
+}
+
+async function boot() {
   if (typeof document === 'undefined') return;
   const app = document.getElementById('app');
-  const VERSION = '0.2.0';
+  const meta = await encMeta();
+  if (meta && !SKEY) { renderLock(app); return; }
+
+  const st = await getSettings();
+  if ((st.users || []).length && !SESSION) { renderSignIn(app, st); return; }
+  await startApp(app);
+}
+
+async function startApp(app) {
+  if (app.__started) return;
+  app.__started = true;
+  const VERSION = '0.9.5';
   const verEl = document.getElementById('ver');
   if (verEl) verEl.textContent = VERSION + ' · ' + new Date().toISOString().slice(0, 10);
 
   function setNav(name) {
-    document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('active', a.dataset.nav === name));
+    document.querySelectorAll('.tabs a').forEach(a => {
+      a.classList.toggle('active', a.dataset.nav === name);
+      const key = a.dataset.nav;
+      if (key && t(key) !== key) a.textContent = t(key);
+    });
   }
 
   async function route() {
@@ -1687,6 +3860,9 @@ function boot() {
       if (parts[0] === 'settings') { setNav('settings'); await renderSettings(app); }
       else if (parts[0] === 'library') { setNav('library'); await renderLibrary(app); }
       else if (parts[0] === 'set') { setNav('set'); await renderSet(app); }
+      else if (parts[0] === 'start') { setNav(''); await renderStart(app); }
+      else if (parts[0] === 'coverage') { setNav('coverage'); await renderCoverage(app); }
+      else if (parts[0] === 'diff' && parts[1]) { setNav(''); await renderDiff(app, parts[1]); }
       else if (parts[0] === 'doc' && parts[1]) { setNav(''); await renderDoc(app, parts[1]); }
       else if (parts[0] === 'preview' && parts[1]) { setNav(''); await renderPreviewView(app, parts[1]); }
       else { setNav('home'); await renderHome(app); }
@@ -1710,8 +3886,40 @@ function boot() {
     }
   });
 
+  const who = document.getElementById('who');
+  if (who) {
+    if (SESSION) {
+      who.textContent = SESSION.name + ' · ' + roleLabel(SESSION.role);
+      who.style.display = '';
+      who.title = 'Signed in. Click to sign out.';
+      who.onclick = () => { if (confirm('Sign out?')) { signOut(); location.reload(); } };
+    } else {
+      who.style.display = 'none';
+    }
+  }
+
+  getSettings().then(st => {
+    setActor((st.actingAs || {}).name);
+    setUiLang(st.uiLang || 'en');
+    setNav('');
+  }).catch(() => {});
+
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    // updateViaCache: none so the worker file itself is never served from the HTTP
+    // cache; a new worker takes over at once and the page reloads into the new build.
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+        .then(reg => {
+          let reloaded = false;
+          navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (reloaded) return;
+            reloaded = true;
+            location.reload();
+          });
+          reg.update().catch(() => {});
+        })
+        .catch(() => {});
+    });
   }
 
   route();
@@ -1723,6 +3931,17 @@ function boot() {
     auditHash, verifyChain, auditLog, audit, validateBackup,
     getSettings, saveSettings, listDocs, getDoc, putDoc, delDoc,
     exportAll, importAll, storageMode,
-    REPEATERS, repeatRows, buildDocNodes, paginate, printMany, buildSetZip, setIndexCsv, boot
+    REPEATERS, repeatRows, buildDocNodes, paginate, printMany, buildSetZip, setIndexCsv,
+    STATES, STATE_LABEL, STATE_NEXT, docState, canExport, canEdit, nextStates, setState, buildICS,
+    canPublish, APPROVER_ROLES, setActor, diffText, diffDocs, blockText, backupDue, exportAll,
+    UI, t, setUiLang, stateLabel,
+    findIdCollisions, renumber, duplicateDoc, createPackDocuments, setupProgress, graceLeft, GRACE_DAYS, deriveKey,
+    ROLE_PERMS, ROLE_LABEL, roleLabel, permsFor, can, canEditDoc, docLockReason, addUser, removeUser, signIn, signOut, currentUser, hashPin, renderSignIn,
+    searchDocs, compileRegister, docHaystack, compileActions, looksLikeActions,
+    parseRubrics, scoreRepertorisation, normaliseRemedy,
+    loadRepertory, searchRepertory, rubricToCase, translationStats, REP_SOURCES,
+    getOverrides, saveOverrides, saveTemplateOverride, clearTemplateOverride, applyOverrides, encryptJSON, decryptJSON, b64FromBytes, bytesFromB64,
+    isLocked, unlockWith, setPassphrase, clearPassphrase, encMeta,
+    buildPrintAllHTML, boot
   };
 });

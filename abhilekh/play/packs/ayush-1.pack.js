@@ -416,16 +416,22 @@
    "blocks": [
     {
      "type": "h2",
-     "text": "1. General consent"
+     "text": "1. General consent",
+     "text_hi": "1. सामान्य सहमति",
+     "text_mr": "1. सामान्य संमती"
     },
     {
      "type": "p",
      "text": "Taken at admission for assessment, routine care and record use, in a language the patient understands.",
-     "exemplar": true
+     "exemplar": true,
+     "text_hi": "मूल्यांकन, नियमित देखभाल और रिकॉर्ड के उपयोग के लिए भर्ती के समय, ऐसी भाषा में ली गई जिसे मरीज समझता हो।",
+     "text_mr": "मूल्यांकन, नियमित काळजी आणि नोंदींच्या वापरासाठी दाखल करताना, रुग्णाला समजेल अशा भाषेत घेतलेली."
     },
     {
      "type": "h2",
-     "text": "2. Therapy consent"
+     "text": "2. Therapy consent",
+     "text_hi": "2. थेरेपी सहमति",
+     "text_mr": "2. उपचार संमती"
     },
     {
      "type": "table",
@@ -470,7 +476,9 @@
     },
     {
      "type": "h2",
-     "text": "3. Special cases"
+     "text": "3. Special cases",
+     "text_hi": "3. विशेष मामले",
+     "text_mr": "3. विशेष प्रकरणे"
     },
     {
      "type": "list",
@@ -479,7 +487,17 @@
       "Separate consent where a procedure carries more than minimal risk.",
       "Consent recorded before the first session, not during it."
      ],
-     "exemplar": true
+     "exemplar": true,
+     "items_hi": [
+      "नाबालिगों और सहमति देने में असमर्थ मरीजों के लिए अभिभावक की सहमति।",
+      "जहां किसी प्रक्रिया में न्यूनतम जोखिम से अधिक जोखिम हो, वहां अलग सहमति।",
+      "पहली सत्र से पहले सहमति दर्ज की जाए, सत्र के दौरान नहीं।"
+     ],
+     "items_mr": [
+      "अल्पवयीन आणि संमती देण्यास असमर्थ असलेल्या रुग्णांसाठी पालकांची संमती.",
+      "ज्या प्रक्रियेत किमान धोक्यापेक्षा जास्त धोका असतो तिथे स्वतंत्र संमती.",
+      "पहिल्या सत्रापूर्वी संमती नोंदवली जाते, सत्रादरम्यान नाही."
+     ]
     },
     {
      "type": "evidence",
@@ -1291,7 +1309,9 @@
    "blocks": [
     {
      "type": "h2",
-     "text": "1. Rights"
+     "text": "1. Rights",
+     "text_hi": "1. अधिकार",
+     "text_mr": "1. अधिकार"
     },
     {
      "type": "list",
@@ -1304,11 +1324,31 @@
       "To confidentiality of records.",
       "To complain and receive a response within the stated time."
      ],
-     "exemplar": true
+     "exemplar": true,
+     "items_hi": [
+      "चुनी गई चिकित्सा प्रणाली के आधार पर भी, सम्मान और भेदभाव न किए जाने का अधिकार।",
+      "उनका इलाज करने वाले चिकित्सक की योग्यता और पंजीकरण की जानकारी।",
+      "मूल्यांकन, योजना, जोखिम और लागत के बारे में बताया जाना।",
+      "इलाज से इनकार करने और दूसरी राय लेने का अधिकार।",
+      "इलाज के दौरान गोपनीयता और रिकॉर्ड को गुप्त रखने का अधिकार।",
+      "बिल की विस्तृत जानकारी और शुल्कों का स्पष्टीकरण।",
+      "शिकायत करने और लिखित जवाब पाने का अधिकार।"
+     ],
+     "items_mr": [
+      "निवडलेल्या उपचार पद्धतीच्या आधारावरही सन्मान आणि भेदभाव न करणे.",
+      "उपचार करणाऱ्या डॉक्टरांची पात्रता आणि नोंदणी जाणून घेणे.",
+      "मूल्यांकन, योजना, धोके आणि खर्च याबद्दल माहिती देणे.",
+      "उपचार नाकारणे आणि दुसरे मत घेणे.",
+      "उपचारादरम्यान गोपनीयता आणि नोंदी गुप्त ठेवणे.",
+      "वस्तूवार बिल आणि शुल्काचे स्पष्टीकरण मिळवणे.",
+      "तक्रार करणे आणि लेखी उत्तर मिळवणे."
+     ]
     },
     {
      "type": "h2",
-     "text": "2. Responsibilities"
+     "text": "2. Responsibilities",
+     "text_hi": "2. जिम्मेदारियां",
+     "text_mr": "2. जबाबदाऱ्या"
     },
     {
      "type": "list",
@@ -1317,16 +1357,30 @@
       "Following the therapy plan and attending sessions.",
       "Respecting hospital property and the privacy of others."
      ],
-     "exemplar": true
+     "exemplar": true,
+     "items_hi": [
+      "स्वास्थ्य, दवाओं और मेडिकल इतिहास के बारे में सही जानकारी।",
+      "इलाज की योजना का पालन करना और सत्रों में शामिल होना।",
+      "अस्पताल की संपत्ति और दूसरों की गोपनीयता का सम्मान करना।"
+     ],
+     "items_mr": [
+      "आरोग्य, औषधे आणि वैद्यकीय इतिहास याबद्दल अचूक माहिती.",
+      "उपचार योजनेचे पालन करणे आणि सत्रांना उपस्थित राहणे.",
+      "रुग्णालयाच्या मालमत्तेचा आदर करणे आणि इतरांच्या गोपनीयतेचा आदर करणे."
+     ]
     },
     {
      "type": "h2",
-     "text": "3. Display"
+     "text": "3. Display",
+     "text_hi": "3. प्रदर्शन",
+     "text_mr": "3. प्रदर्शन"
     },
     {
      "type": "p",
      "text": "Displayed at registration and in each therapy area in the languages spoken locally, and given in writing at admission.",
-     "exemplar": true
+     "exemplar": true,
+     "text_hi": "स्थानीय रूप से बोली जाने वाली भाषाओं में पंजीकरण के समय और प्रत्येक थेरेपी क्षेत्र में प्रदर्शित, और भर्ती के समय लिखित रूप में दिया गया।",
+     "text_mr": "नोंदणीच्या वेळी आणि प्रत्येक उपचार क्षेत्रात स्थानिक भाषेत प्रदर्शित केलेले, आणि दाखल करताना लेखी स्वरूपात दिलेले."
     },
     {
      "type": "evidence",
@@ -1348,7 +1402,9 @@
    "blocks": [
     {
      "type": "h2",
-     "text": "1. Procedure"
+     "text": "1. Procedure",
+     "text_hi": "1. प्रक्रिया",
+     "text_mr": "1. प्रक्रिया"
     },
     {
      "type": "list",
@@ -1358,11 +1414,25 @@
       "Investigated by the department and answered in writing.",
       "Analysed monthly and reported to the quality committee."
      ],
-     "exemplar": true
+     "exemplar": true,
+     "items_hi": [
+      "डेस्क, बॉक्स या फोन पर प्राप्त शिकायतों को उसी दिन दर्ज किया जाए।",
+      "निर्धारित समय के भीतर पावती दी जाए।",
+      "विभाग द्वारा जांच की जाए और लिखित जवाब दिया जाए।",
+      "मासिक विश्लेषण किया जाए और गुणवत्ता समिति को रिपोर्ट की जाए।"
+     ],
+     "items_mr": [
+      "डेस्क, तक्रार पेटी किंवा फोनद्वारे प्राप्त झालेल्या तक्रारी त्याच दिवशी नोंदवल्या जातात.",
+      "ठराविक वेळेत पावती दिली जाते.",
+      "विभागाद्वारे तपासणी केली जाते आणि लेखी उत्तर दिले जाते.",
+      "दर महिन्याला विश्लेषण केले जाते आणि गुणवत्ता समितीला अहवाल दिला जातो."
+     ]
     },
     {
      "type": "h2",
-     "text": "2. Register"
+     "text": "2. Register",
+     "text_hi": "2. रजिस्टर",
+     "text_mr": "2. नोंदवही"
     },
     {
      "type": "table",
@@ -3376,7 +3446,59 @@
     }
    ]
   }
- ]
+ ],
+ "chapterStats": {
+  "AAC": {
+   "standards": 10,
+   "elements": 52,
+   "core": 6
+  },
+  "COP": {
+   "standards": 12,
+   "elements": 62,
+   "core": 10
+  },
+  "MOM": {
+   "standards": 9,
+   "elements": 52,
+   "core": 8
+  },
+  "PRE": {
+   "standards": 8,
+   "elements": 49,
+   "core": 11
+  },
+  "IPC": {
+   "standards": 8,
+   "elements": 40,
+   "core": 11
+  },
+  "PSQ": {
+   "standards": 7,
+   "elements": 41,
+   "core": 5
+  },
+  "ROM": {
+   "standards": 6,
+   "elements": 36,
+   "core": 4
+  },
+  "FMS": {
+   "standards": 7,
+   "elements": 43,
+   "core": 11
+  },
+  "HRM": {
+   "standards": 12,
+   "elements": 70,
+   "core": 10
+  },
+  "IMS": {
+   "standards": 7,
+   "elements": 45,
+   "core": 9
+  }
+ }
 };
   if (typeof module !== "undefined" && module.exports) module.exports = PACK;
   if (root) { root.ABHILEKH_PACKS = (root.ABHILEKH_PACKS || []).concat([PACK]); }

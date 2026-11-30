@@ -1,3 +1,19 @@
+@font-face{
+  font-family:"Noto Devanagari";
+  src:url("fonts/noto-devanagari-regular.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap;
+}
+@font-face{
+  font-family:"Noto Devanagari";
+  src:url("fonts/noto-devanagari-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap;
+}
+:lang(hi),.hi{font-family:"Noto Devanagari",Arial,sans-serif}
+.page p.hi, .page ul.hi li{font-size:10pt; line-height:1.5; color:#111; text-align:justify}
+.page p.hi{margin:0 0 6pt}
+.page ul.hi{margin:0 0 6pt; padding-left:16pt}
+.page h2.hi{font-size:11pt; margin:2pt 0 4pt}
+
 :root{
   --ink:#12232b;
   --ink-2:#3d5760;
@@ -183,6 +199,19 @@ table.tbl td:focus{outline:2px solid var(--accent); outline-offset:-2px}
   margin-top:10pt; width:4cm; height:4cm; border:1pt dashed #444;
   display:flex; align-items:center; justify-content:center; text-align:center;
   font-size:8pt; color:#555; padding:6pt;
+}
+
+.page.letterhead .pg-hd .l img{visibility:hidden}
+.page.letterhead .pg-hd .hname{visibility:hidden}
+.page.letterhead{padding-top:calc(20mm + var(--lh-offset, 0mm))}
+.page.letterhead .pg-body{height:calc(257mm - var(--lh-offset, 0mm))}
+
+.page.wm::before{
+  content:"CONTROLLED COPY — UNCONTROLLED WHEN PRINTED";
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-size:20pt; font-weight:bold; color:rgba(180,40,40,.13);
+  transform:rotate(-32deg); pointer-events:none; letter-spacing:.06em;
+  white-space:nowrap;
 }
 
 /* ---------- print ---------- */
