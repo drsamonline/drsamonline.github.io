@@ -449,7 +449,11 @@ def build_sitemap(records: list[dict], lastmod: str) -> str:
     for r in records:
         if not r["landing"]:
             continue  # no page on this site -> not a sitemap entry
-        lines.append(f'  <url><loc>{r["landing"]}</loc><lastmod>{lastmod}</lastmod>'
+        # Per-page lastmod from the repo's own last push, not one uniform build
+        # date. A sitemap that says every page changed today, every day, is the
+        # pattern Google learns to ignore; a real per-URL date is the one it acts on.
+        page_lastmod = (r.get("pushed") or lastmod)[:10]
+        lines.append(f'  <url><loc>{r["landing"]}</loc><lastmod>{page_lastmod}</lastmod>'
                      f'<changefreq>weekly</changefreq><priority>0.7</priority></url>')
     lines.append('</urlset>')
     return "\n".join(lines) + "\n"
