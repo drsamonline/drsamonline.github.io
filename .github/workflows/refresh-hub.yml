@@ -15,16 +15,23 @@ name: Refresh project hub
 # which drives source-based thumbnail invalidation).
 on:
   schedule:
-    # Daily, not fortnightly. The profile README reconciles the catalogue every day
-    # (including on a push), so a hub that rebuilt on the 1st and 16th was showing
-    # yesterday's categories for up to two weeks. Thumbnails are freshness-checked
-    # per repo, so a daily run only re-captures what actually changed.
-    - cron: "37 3 * * *"   # daily, 03:37 UTC - clear of update-profile at 03:17
+    # Every six hours, not daily. The hub page picks up a newly published repo the
+    # moment a visitor's browser re-reads repos.json, but sitemap.xml is a static
+    # file served by Pages: the only thing that can put a new repo in it is this job
+    # rewriting it. On a daily cron a repo published at 04:00 stayed invisible to
+    # crawlers for 24 hours, which is the lag this schedule exists to remove.
+    # Six hours is the compromise between that lag and burning CI on runs that find
+    # nothing changed (a no-op run commits nothing). :37 keeps it clear of
+    # update-profile at :17. Thumbnails stay freshness-checked, so a run only
+    # re-captures what actually moved.
+    - cron: "37 */6 * * *"   # 00:37, 06:37, 12:37, 18:37 UTC
   push:
     branches: [ main ]
-    paths:
-      - tools/build_hub.py
-      - tools/capture_shots.py
+    # Every push to main, not only edits to tools/: a new project page, a synced
+    # directory (music/) or a hand-edited data file lands without touching tools/,
+    # and sitemap.xml and the snapshot have to follow it in the same commit cycle.
+    # This cannot loop: a push made with GITHUB_TOKEN does not trigger workflows.
+    # There is deliberately no `paths:` filter here.
   workflow_dispatch:
     inputs:
       force:
