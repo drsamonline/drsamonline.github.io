@@ -1,4 +1,20 @@
 @font-face{
+  font-family:"Noto Gujarati";
+  src:url("fonts/noto-gujarati-regular.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap;
+}
+@font-face{
+  font-family:"Noto Gujarati";
+  src:url("fonts/noto-gujarati-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap;
+}
+:lang(gu),.gu{font-family:"Noto Gujarati",Arial,sans-serif}
+.page p.gu, .page ul.gu li{font-size:10pt; line-height:1.5; color:#111; text-align:justify}
+.page p.gu{margin:0 0 6pt}
+.page ul.gu{margin:0 0 6pt; padding-left:16pt}
+.page h2.gu{font-size:11pt; margin:2pt 0 4pt}
+
+@font-face{
   font-family:"Noto Devanagari";
   src:url("fonts/noto-devanagari-regular.woff2") format("woff2");
   font-weight:400; font-style:normal; font-display:swap;

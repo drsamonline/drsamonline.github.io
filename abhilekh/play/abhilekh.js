@@ -273,7 +273,7 @@ function normaliseSettings(v) {
   out.actingAs = Object.assign({ name: '', role: '' }, out.actingAs || {});
   out.users = Array.isArray(out.users) ? out.users : [];
   out.print = Object.assign({ letterhead: false, letterheadOffsetMm: 35, watermark: 'auto' }, out.print || {});
-  out.language = ['en', 'both', 'hi', 'mr', 'both-mr'].includes(out.language) ? out.language : 'en';
+  out.language = ['en', 'both', 'hi', 'mr', 'gu', 'both-mr', 'both-gu'].includes(out.language) ? out.language : 'en';
   return out;
 }
 
@@ -726,7 +726,9 @@ function buildDocNodes(doc, settings) {
   // back to English and says so, rather than printing a silent gap.
   const lang = (settings && settings.language) || 'en';
   // which second language is in play: Hindi by default, Marathi when asked for
-  const second = (lang === 'mr' || lang === 'both-mr') ? 'mr' : 'hi';
+  const second = (lang === 'mr' || lang === 'both-mr') ? 'mr'
+    : (lang === 'gu' || lang === 'both-gu') ? 'gu'
+    : 'hi';
   const hi = (b, key) => b[key + '_' + second] || b[key + '_hi'] || '';
   const missingHi = new Set();
 
@@ -741,7 +743,7 @@ function buildDocNodes(doc, settings) {
       const en = tx(b.text);
       const hn = tx(hi(b, 'text'));
       if (!en.trim() && !hn.trim()) continue;
-      if ((lang === 'hi' || lang === 'mr') && hn.trim()) {
+      if ((lang === 'hi' || lang === 'mr' || lang === 'gu') && hn.trim()) {
         const h = el('h2', 'hi', hn); h.dataset.keep = 'next'; nodes.push(h);
         continue;
       }
@@ -749,18 +751,18 @@ function buildDocNodes(doc, settings) {
       const h = el('h2', '', en);
       h.dataset.keep = 'next';
       nodes.push(h);
-      if ((lang === 'both' || lang === 'both-mr') && hn.trim()) nodes.push(el('h2', 'hi', hn));
+      if ((lang === 'both' || lang === 'both-mr' || lang === 'both-gu') && hn.trim()) nodes.push(el('h2', 'hi', hn));
     } else if (b.type === 'p') {
       const en = tx(b.text);
       const hn = tx(hi(b, 'text'));
-      if ((lang === 'hi' || lang === 'mr') && hn.trim()) { nodes.push(el('p', 'hi', hn)); continue; }
+      if ((lang === 'hi' || lang === 'mr' || lang === 'gu') && hn.trim()) { nodes.push(el('p', 'hi', hn)); continue; }
       if (!en.trim()) continue;
       nodes.push(el('p', '', en));
-      if ((lang === 'both' || lang === 'both-mr') && hn.trim()) nodes.push(el('p', 'hi', hn));
+      if ((lang === 'both' || lang === 'both-mr' || lang === 'both-gu') && hn.trim()) nodes.push(el('p', 'hi', hn));
     } else if (b.type === 'list') {
       const itemsEn = (b.items || []).map(i => tx(i)).filter(i => i.trim());
       const itemsHi = (b['items_' + second] || b.items_hi || []).map(i => tx(i)).filter(i => i.trim());
-      if ((lang === 'hi' || lang === 'mr') && itemsHi.length) {
+      if ((lang === 'hi' || lang === 'mr' || lang === 'gu') && itemsHi.length) {
         const ul = el('ul', 'hi');
         itemsHi.forEach(i => ul.appendChild(el('li', '', i)));
         nodes.push(ul);
@@ -770,7 +772,7 @@ function buildDocNodes(doc, settings) {
       const ul = el('ul');
       itemsEn.forEach(i => ul.appendChild(el('li', '', i)));
       nodes.push(ul);
-      if ((lang === 'both' || lang === 'both-mr') && itemsHi.length) {
+      if ((lang === 'both' || lang === 'both-mr' || lang === 'both-gu') && itemsHi.length) {
         const ul2 = el('ul', 'hi');
         itemsHi.forEach(i => ul2.appendChild(el('li', '', i)));
         nodes.push(ul2);
@@ -1603,7 +1605,9 @@ const SECTION_DRAW = {
      ['both', 'Bilingual — English, then Hindi beneath'],
      ['hi', 'Hindi only'],
      ['both-mr', 'Bilingual — English, then Marathi beneath'],
-     ['mr', 'Marathi only']].forEach(([v, l]) => {
+     ['mr', 'Marathi only'],
+     ['both-gu', 'Bilingual — English, then Gujarati beneath'],
+     ['gu', 'Gujarati only']].forEach(([v, l]) => {
       const o = h('option', { value: v }, l); if ((s.language || 'en') === v) o.selected = true; langSel.appendChild(o);
     });
     langSel.addEventListener('change', () => { s.language = langSel.value; settingsSaver(); });
@@ -1621,7 +1625,7 @@ const SECTION_DRAW = {
     });
     f.appendChild(h('label', { class: 'field' }, h('span', {}, 'Screen language'), uiSel));
     f.appendChild(h('p', { class: 'small', style: 'margin-top:-6px' }, 'Only the navigation and the document states are translated so far. The rest of the screen stays English.'));
-    f.appendChild(h('p', { class: 'small', style: 'margin-top:-6px' }, 'Hindi and Marathi are provided where the text has been translated — the patient rights charter, the consent form and the LAMA record. Anything untranslated falls back to English and is listed under the export checks.'));
+    f.appendChild(h('p', { class: 'small', style: 'margin-top:-6px' }, 'Hindi, Marathi and Gujarati are provided where the text has been translated — the patient-facing set in every pack. Anything untranslated falls back to English and is listed under the export checks.'));
 
     f.appendChild(h('h2', { style: 'margin-top:20px' }, 'Printing'));
     f.appendChild(h('p', { class: 'small' }, 'Print on pre-printed letterhead drops the hospital logo and name from the header and starts the body lower down. The controlled-copy watermark prints on anything not yet published.'));
@@ -2341,7 +2345,7 @@ async function renderCoverage(main) {
   tCard.appendChild(h('p', { class: 'small' }, 'Counted from the blocks in each pack. Tables are not translated yet, so they are left out of the denominator.'));
   const tTable = h('table', { class: 'tbl' });
   const tHead = h('thead'); const tHr = h('tr');
-  ['Pack', 'Templates', 'Blocks', 'Hindi', 'Marathi', 'Documents with Hindi'].forEach(x => tHr.appendChild(h('th', {}, x)));
+  ['Pack', 'Templates', 'Blocks', 'Hindi', 'Marathi', 'Gujarati', 'Docs with Hindi'].forEach(x => tHr.appendChild(h('th', {}, x)));
   tHead.appendChild(tHr); tTable.appendChild(tHead);
   const tBody = h('tbody');
   tstats.forEach(r => {
@@ -2351,6 +2355,7 @@ async function renderCoverage(main) {
     tr.appendChild(h('td', {}, String(r.blocks)));
     tr.appendChild(h('td', {}, r.hi + ' · ' + r.hiPct + '%'));
     tr.appendChild(h('td', {}, r.mr + ' · ' + r.mrPct + '%'));
+    tr.appendChild(h('td', {}, String(r.gu)));
     tr.appendChild(h('td', {}, r.docsHi + ' of ' + r.templates));
     tBody.appendChild(tr);
   });
@@ -2830,7 +2835,8 @@ function validate(doc, s) {
 
   if ((s.language || 'en') !== 'en') {
     const bh = buildDocNodes(doc, s).missingHi || [];
-    const nm = (s.language === 'mr' || s.language === 'both-mr') ? 'Marathi' : 'Hindi';
+    const nm = (s.language === 'mr' || s.language === 'both-mr') ? 'Marathi'
+      : (s.language === 'gu' || s.language === 'both-gu') ? 'Gujarati' : 'Hindi';
     out.push({ ok: bh.length === 0, label: bh.length ? `${bh.length} block(s) have no ${nm} yet` : `${nm} present for every block` });
   }
 
@@ -3062,7 +3068,7 @@ function scoreRepertorisation(rubrics) {
 function translationStats(packs) {
   const out = [];
   (packs || []).forEach(pk => {
-    let blocks = 0, hi = 0, mr = 0, docsHi = 0, docsMr = 0;
+    let blocks = 0, hi = 0, mr = 0, gu = 0, docsHi = 0, docsMr = 0;
     (pk.templates || []).forEach(t => {
       let anyHi = false, anyMr = false;
       (t.blocks || []).forEach(b => {
@@ -3072,15 +3078,17 @@ function translationStats(packs) {
         blocks++;
         const h = (b.text_hi && String(b.text_hi).trim()) || (b.items_hi && b.items_hi.length);
         const m = (b.text_mr && String(b.text_mr).trim()) || (b.items_mr && b.items_mr.length);
+        const g2 = (b.text_gu && String(b.text_gu).trim()) || (b.items_gu && b.items_gu.length);
         if (h) { hi++; anyHi = true; }
         if (m) { mr++; anyMr = true; }
+        if (g2) gu++;
       });
       if (anyHi) docsHi++;
       if (anyMr) docsMr++;
     });
     out.push({
       id: pk.id, name: pk.name, templates: (pk.templates || []).length,
-      blocks, hi, mr,
+      blocks, hi, mr, gu,
       docsHi, docsMr,
       hiPct: blocks ? Math.round((hi / blocks) * 100) : 0,
       mrPct: blocks ? Math.round((mr / blocks) * 100) : 0
@@ -3840,7 +3848,7 @@ async function boot() {
 async function startApp(app) {
   if (app.__started) return;
   app.__started = true;
-  const VERSION = '0.9.5';
+  const VERSION = '0.9.6';
   const verEl = document.getElementById('ver');
   if (verEl) verEl.textContent = VERSION + ' · ' + new Date().toISOString().slice(0, 10);
 

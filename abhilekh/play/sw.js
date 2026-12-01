@@ -7,7 +7,7 @@
  *                   offline you get the last one that worked.
  *   cache-first     fonts and icons, which never change without changing their name.
  */
-const CACHE = 'abhilekh-v9';
+const CACHE = 'abhilekh-v10';
 
 const SHELL = [
   './', 'index.html', 'app.css',
@@ -21,7 +21,8 @@ const PACKS = [
 ];
 
 const FIXED = [
-  'icons/icon.svg', 'fonts/noto-devanagari-regular.woff2', 'fonts/noto-devanagari-bold.woff2'
+  'icons/icon.svg', 'fonts/noto-devanagari-regular.woff2', 'fonts/noto-devanagari-bold.woff2',
+  'fonts/noto-gujarati-regular.woff2', 'fonts/noto-gujarati-bold.woff2'
 ];
 
 const NETWORK_FIRST = /\.(html|js|css)$|\/$/;
