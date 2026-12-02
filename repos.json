@@ -1,18 +1,18 @@
 {
- "generated_at": "2026-12-01T16:34:19Z",
+ "generated_at": "2026-12-02T08:25:00Z",
  "owner": "drsamonline",
- "count": 153,
+ "count": 154,
  "kits": 28,
  "counts": {
-  "total": 192,
-  "public": 192,
+  "total": 193,
+  "public": 193,
   "private": 0,
-  "source": 188,
+  "source": 189,
   "fork": 4,
   "empty": 0,
   "archived": 3,
   "excluded": 11,
-  "counted": 181
+  "counted": 182
  },
  "repos": [
   {
@@ -2290,6 +2290,29 @@
    "source": "https://github.com/drsamonline/DayDoc",
    "releases": "https://github.com/drsamonline/DayDoc/releases",
    "shot": "assets/shots/DayDoc.webp"
+  },
+  {
+   "name": "eldervale",
+   "key": "eldervale",
+   "kit": false,
+   "desc": "A third-person low-poly action RPG in a browser tab — village, dungeon and forest, a two-hit combo, three quests, a day/night cycle and versioned saves. Three.js + TypeScript, zero external assets, 276 KB gzipped.",
+   "cat": "games",
+   "catLabel": "Games & Engines",
+   "demo": true,
+   "feat": false,
+   "rel": false,
+   "kicker": "",
+   "tag": "",
+   "lang": "TypeScript",
+   "stars": 0,
+   "pushed": "2026-12-02T08:23:17Z",
+   "archived": false,
+   "topics": [],
+   "hasPages": true,
+   "landing": "https://drsamonline.github.io/eldervale/",
+   "source": "https://github.com/drsamonline/eldervale",
+   "releases": "https://github.com/drsamonline/eldervale/releases",
+   "shot": "assets/shots/eldervale.webp"
   },
   {
    "name": "eon-commando",
