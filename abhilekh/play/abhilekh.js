@@ -1153,6 +1153,14 @@ async function renderHome(main) {
     h('div', {}, h('h1', {}, 'Abhilekh'), h('p', { class: 'small', style: 'margin:0' }, 'Accreditation documents, written once and reused.'))
   ]));
 
+  if (DEMO) {
+    main.appendChild(h('div', { class: 'card', style: 'border-color:#cfe0e3;background:#f2f8f9' },
+      h('h2', { style: 'margin-bottom:4px' }, 'This is the demo'),
+      h('p', { class: 'small', style: 'margin:0 0 10px' },
+        'One document from each category is open, so you can see how it works. Everything else is locked. The full app — the Windows or Linux build, or the folder on your own machine — has all 246 documents, with nothing locked and nothing sent anywhere.'),
+      h('a', { class: 'btn primary', href: 'https://github.com/drsamonline/abhilekh/releases/latest' }, 'Download the full app')));
+  }
+
   const prog = setupProgress(settings, docs);
   if (!prog.complete) {
     const next = ['', 'the hospital', 'who signs', 'the standard'][prog.step] || '';
@@ -2026,10 +2034,13 @@ async function renderLibrary(main) {
       .sort((x, y) => (y.core ? 1 : 0) - (x.core ? 1 : 0));
     if (!list.length) { grid.appendChild(h('div', { class: 'empty' }, h('p', {}, 'Nothing matches that search.'))); return; }
     list.forEach(t => {
-      const card = h('div', { class: 'tpl' });
+      const locked = isLockedInDemo(pack, t);
+      const card = h('div', { class: 'tpl' + (locked ? ' locked' : '') });
+      if (locked) card.style.opacity = '0.55';
       card.appendChild(h('div', { class: 'row between' }, [
         h('h4', {}, t.title),
         t.core ? h('span', { class: 'pill warn' }, 'Core') : null,
+        locked ? h('span', { class: 'pill warn' }, 'Locked in the demo') : null,
         made.has(pack.id + '/' + t.id) ? h('span', { class: 'pill final' }, 'Created') : null
       ]));
       card.appendChild(h('p', {}, t.summary || ''));
@@ -2037,7 +2048,9 @@ async function renderLibrary(main) {
         h('span', { class: 'pill' }, t.category),
         h('span', { class: 'small' }, t.chapter + (t.elements && t.elements.length ? ' · ' + t.elements.join(', ') : '')),
         h('div', { class: 'spacer' }),
-        h('button', { class: 'btn sm primary', onclick: () => createFromTemplate(t, pack.id) }, 'Use')));
+        locked
+          ? h('button', { class: 'btn sm', onclick: () => alert('This document is not part of the demo.\n\nThe demo opens one document from each category. The full app — the Windows or Linux build, or the folder on your own machine — has all ' + pack.templates.length + ' documents and nothing locked.') }, 'Locked')
+          : h('button', { class: 'btn sm primary', onclick: () => createFromTemplate(t, pack.id) }, 'Use')));
       grid.appendChild(card);
     });
   };
@@ -3113,6 +3126,7 @@ const REP_SOURCES = [
 ];
 
 let REP_CHOSEN = null;
+let DEMO = false;
 const REP_CACHE = {};
 const REP_PENDING = {};
 
@@ -3319,6 +3333,37 @@ function compileActions(docs, templateId, packId) {
   };
 }
 
+/* ---------------------------------------------------------------- demo mode */
+// The hosted copy is a demonstration, not the product: one document per category is
+// usable, the rest are locked. The desktop builds and any copy opened from disk are
+// the full app. Nothing here is a security boundary — it is a shop window.
+const DEMO_HOSTS = ['drsamonline.github.io', 'abhilekh.pages.dev'];
+
+function isDemo(hostname, search) {
+  const q = String(search || '');
+  if (/[?&]full=1/.test(q)) return false;
+  if (/[?&]demo=1/.test(q)) return true;
+  const host = String(hostname || '');
+  return DEMO_HOSTS.some(h => host === h || host.endsWith('.' + h));
+}
+
+// One template per category is unlocked: the first by title, so the choice is stable
+// and not an accident of file order.
+function demoUnlockedIds(pack) {
+  const byCat = new Map();
+  (pack.templates || []).forEach(t => {
+    const cat = t.category || 'Other';
+    const cur = byCat.get(cat);
+    if (!cur || String(t.title).localeCompare(String(cur.title)) < 0) byCat.set(cat, t);
+  });
+  return new Set([...byCat.values()].map(t => t.id));
+}
+
+function isLockedInDemo(pack, template) {
+  if (!DEMO) return false;
+  return !demoUnlockedIds(pack).has(template.id);
+}
+
 /* ---------------------------------------------------------------- first run */
 // Three screens between an empty install and a printed document: who the hospital
 // is, who signs, and which standard to build. Everything is skippable, because a
@@ -3344,7 +3389,9 @@ async function createPackDocuments(pack, settings, opts) {
   const options = opts || {};
   const existing = await listDocs();
   const have = new Set(existing.map(d => d.packId + '::' + d.templateId));
-  const wanted = (pack.templates || []).filter(t => (options.coreOnly ? t.core : true));
+  const wanted = (pack.templates || [])
+    .filter(t => (options.coreOnly ? t.core : true))
+    .filter(t => !isLockedInDemo(pack, t));
   const made = [];
   const skipped = [];
 
@@ -3837,6 +3884,7 @@ function renderSignIn(app, settings) {
 async function boot() {
   if (typeof document === 'undefined') return;
   const app = document.getElementById('app');
+  DEMO = isDemo(location.hostname, location.search);
   const meta = await encMeta();
   if (meta && !SKEY) { renderLock(app); return; }
 
@@ -3848,7 +3896,7 @@ async function boot() {
 async function startApp(app) {
   if (app.__started) return;
   app.__started = true;
-  const VERSION = '0.9.6';
+  const VERSION = '0.9.7';
   const verEl = document.getElementById('ver');
   if (verEl) verEl.textContent = VERSION + ' · ' + new Date().toISOString().slice(0, 10);
 
@@ -3944,6 +3992,7 @@ async function startApp(app) {
     canPublish, APPROVER_ROLES, setActor, diffText, diffDocs, blockText, backupDue, exportAll,
     UI, t, setUiLang, stateLabel,
     findIdCollisions, renumber, duplicateDoc, createPackDocuments, setupProgress, graceLeft, GRACE_DAYS, deriveKey,
+    isDemo, demoUnlockedIds, isLockedInDemo, isDemoMode: () => DEMO, setDemo: v => { DEMO = !!v; },
     ROLE_PERMS, ROLE_LABEL, roleLabel, permsFor, can, canEditDoc, docLockReason, addUser, removeUser, signIn, signOut, currentUser, hashPin, renderSignIn,
     searchDocs, compileRegister, docHaystack, compileActions, looksLikeActions,
     parseRubrics, scoreRepertorisation, normaliseRemedy,

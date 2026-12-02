@@ -1,6 +1,13 @@
 {
- "generated_at": "2026-12-01T16:35:17Z",
+ "generated_at": "2026-12-02T08:32:12Z",
  "shots": {
+  "APEX": {
+   "bytes": 4574,
+   "captured": "2026-12-02T08:31:42Z",
+   "source": "https://drsamonline.github.io/APEX/",
+   "source_pushed": "2026-12-02T08:28:49Z",
+   "status": "ok"
+  },
   "Aethelgard-Engine": {
    "bytes": 20228,
    "captured": "2026-10-23T03:00:26Z",
@@ -24,9 +31,9 @@
   },
   "BLINKTRANSFER": {
    "bytes": 13602,
-   "captured": "2026-11-29T12:30:44Z",
+   "captured": "2026-12-02T08:31:47Z",
    "source": "https://drsamonline.github.io/BLINKTRANSFER/",
-   "source_pushed": "2026-11-28T13:42:44Z",
+   "source_pushed": "2026-12-01T17:35:33Z",
    "status": "ok"
   },
   "CLDR": {
@@ -80,9 +87,9 @@
   },
   "KILN": {
    "bytes": 13762,
-   "captured": "2026-11-30T19:42:45Z",
+   "captured": "2026-12-02T08:31:59Z",
    "source": "https://drsamonline.github.io/KILN/",
-   "source_pushed": "2026-11-30T15:41:29Z",
+   "source_pushed": "2026-12-02T00:53:03Z",
    "status": "ok"
   },
   "LARGE_GLOBE": {
@@ -94,16 +101,16 @@
   },
   "MATERIA-MEDICA-BUILDER": {
    "bytes": 17800,
-   "captured": "2026-12-01T16:34:59Z",
+   "captured": "2026-12-02T08:32:02Z",
    "source": "https://drsamonline.github.io/MATERIA-MEDICA-BUILDER/",
-   "source_pushed": "2026-11-28T11:55:51Z",
+   "source_pushed": "2026-12-01T20:30:37Z",
    "status": "ok"
   },
   "Matneo": {
    "bytes": 15024,
-   "captured": "2026-11-29T12:32:09Z",
+   "captured": "2026-12-02T08:32:04Z",
    "source": "https://drsamonline.github.io/Matneo/",
-   "source_pushed": "2026-11-24T15:00:03Z",
+   "source_pushed": "2026-12-01T22:52:22Z",
    "status": "ok"
   },
   "MyChrome": {
@@ -184,10 +191,10 @@
    "status": "ok"
   },
   "ULTIMATE-WINDOWS-OPTIMIZER": {
-   "bytes": 21206,
-   "captured": "2026-11-29T12:33:39Z",
+   "bytes": 21222,
+   "captured": "2026-12-02T08:32:12Z",
    "source": "https://drsamonline.github.io/ULTIMATE-WINDOWS-OPTIMIZER/",
-   "source_pushed": "2026-11-14T18:05:00Z",
+   "source_pushed": "2026-12-02T06:34:03Z",
    "status": "ok"
   },
   "UniRep": {
@@ -206,9 +213,9 @@
   },
   "abhilekh": {
    "bytes": 13338,
-   "captured": "2026-12-01T16:34:23Z",
+   "captured": "2026-12-02T08:31:35Z",
    "source": "https://drsamonline.github.io/abhilekh/",
-   "source_pushed": "2026-12-01T01:40:39Z",
+   "source_pushed": "2026-12-02T06:20:11Z",
    "status": "ok"
   },
   "accent-oracle": {
@@ -633,9 +640,9 @@
   },
   "audit": {
    "bytes": 9322,
-   "captured": "2026-12-01T16:34:29Z",
+   "captured": "2026-12-02T08:31:45Z",
    "source": "https://drsamonline.github.io/audit/",
-   "source_pushed": "2026-12-01T05:08:36Z",
+   "source_pushed": "2026-12-02T03:41:23Z",
    "status": "ok"
   },
   "backup": {
@@ -683,9 +690,9 @@
   },
   "canteen-lan": {
    "bytes": 13950,
-   "captured": "2026-11-29T12:30:54Z",
+   "captured": "2026-12-02T08:31:50Z",
    "source": "https://drsamonline.github.io/canteen-lan/",
-   "source_pushed": "2026-11-28T13:33:11Z",
+   "source_pushed": "2026-12-01T20:49:42Z",
    "status": "ok"
   },
   "case-kit": {
@@ -731,10 +738,10 @@
    "status": "ok"
   },
   "control-panel": {
-   "bytes": 21328,
-   "captured": "2026-11-29T12:31:09Z",
+   "bytes": 21428,
+   "captured": "2026-12-02T08:31:52Z",
    "source": "https://drsamonline.github.io/control-panel/",
-   "source_pushed": "2026-11-24T19:45:54Z",
+   "source_pushed": "2026-12-02T06:10:47Z",
    "status": "ok"
   },
   "corefit-md": {
@@ -777,6 +784,13 @@
    "captured": "2026-10-24T12:07:15Z",
    "source": "https://drsamonline.github.io/dashboard/",
    "source_pushed": "2026-10-24T12:06:46Z",
+   "status": "ok"
+  },
+  "eldervale": {
+   "bytes": 12930,
+   "captured": "2026-12-02T08:31:55Z",
+   "source": "https://drsamonline.github.io/eldervale/",
+   "source_pushed": "2026-12-02T08:23:15Z",
    "status": "ok"
   },
   "eon-commando": {
@@ -864,10 +878,10 @@
    "status": "ok"
   },
   "idle-city-ages-of-growth": {
-   "bytes": 15848,
-   "captured": "2026-11-30T19:42:40Z",
+   "bytes": 15814,
+   "captured": "2026-12-02T08:31:57Z",
    "source": "https://drsamonline.github.io/idle-city-ages-of-growth/",
-   "source_pushed": "2026-11-30T12:43:52Z",
+   "source_pushed": "2026-12-01T16:46:27Z",
    "status": "ok"
   },
   "kent-repertory-explorer": {
@@ -997,10 +1011,10 @@
    "status": "ok"
   },
   "neon-engine": {
-   "bytes": 11140,
-   "captured": "2026-11-29T12:32:26Z",
+   "bytes": 11060,
+   "captured": "2026-12-02T08:32:07Z",
    "source": "https://drsamonline.github.io/neon-engine/",
-   "source_pushed": "2026-11-28T12:37:26Z",
+   "source_pushed": "2026-12-01T18:57:30Z",
    "status": "ok"
   },
   "neon-games": {
@@ -1124,9 +1138,9 @@
   },
   "retro-strike": {
    "bytes": 18206,
-   "captured": "2026-11-30T04:26:18Z",
+   "captured": "2026-12-02T08:32:10Z",
    "source": "https://drsamonline.github.io/retro-strike/",
-   "source_pushed": "2026-11-29T18:39:40Z",
+   "source_pushed": "2026-12-01T16:46:28Z",
    "status": "ok"
   },
   "saga-vn-engine": {
