@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-03T10:52:00Z",
+ "generated_at": "2026-12-03T10:53:39Z",
  "shots": {
   "APEX": {
    "bytes": 13694,
@@ -124,9 +124,9 @@
   },
   "Matneo": {
    "bytes": 15146,
-   "captured": "2026-12-03T10:51:37Z",
+   "captured": "2026-12-03T10:53:39Z",
    "source": "https://drsamonline.github.io/Matneo/",
-   "source_pushed": "2026-12-03T10:50:23Z",
+   "source_pushed": "2026-12-03T10:52:55Z",
    "status": "ok"
   },
   "MyChrome": {
