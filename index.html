@@ -331,6 +331,23 @@ a.btn.solid{color:#ffffff!important}   /* 3.55 -> 5.9 on #8a6414 */
 
 [data-theme="light"]{--faint:#4b5563}
 [data-theme="dark"]{--faint:#9aa4b0}
+/* Portfolio — the one hand-written block on this page. It sits outside every
+   generated region (snapshot, JSON-LD, CURATED), so the daily build never
+   rewrites it. */
+.pf{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.pfcard{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);
+  border-radius:11px;padding:18px 18px 15px;transition:border-color .16s,transform .16s,background .16s}
+.pfcard:hover{border-color:var(--brass);transform:translateY(-2px);background:var(--card2)}
+.pfcard:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.pfk{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--brass);margin-bottom:7px}
+.pfcard b{font-family:var(--serif);font-weight:400;font-size:19px;line-height:1.2;
+  letter-spacing:-.01em;margin-bottom:6px}
+.pfd{font-size:12.8px;line-height:1.5;color:var(--dim)}
+.pfu{margin-top:auto;padding-top:12px;font-family:var(--mono);font-size:9.5px;letter-spacing:.07em;
+  color:var(--faint);word-break:break-word}
+.pfcard:hover .pfu{color:var(--brass)}
+@media (max-width:520px){.pf{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -345,6 +362,7 @@ a.btn.solid{color:#ffffff!important}   /* 3.55 -> 5.9 on #8a6414 */
     <a href="#recent">Recent</a>
     <a href="#updates">Updates</a>
     <a href="#how">How it's built</a>
+    <a href="#portfolio">Portfolio</a>
     <a href="#support">Support</a>
   </nav>
   <div class="acts">
@@ -473,6 +491,80 @@ a.btn.solid{color:#ffffff!important}   /* 3.55 -> 5.9 on #8a6414 */
   </div>
 </div></section>
 
+<section id="portfolio"><div class="wrap">
+  <div class="rhead"><h2>Portfolio</h2>
+    <p>The work lives in more than one place. These are the doors — the portfolio sites,
+    the profiles, the shop and the books. All equal, none of them a funnel.</p></div>
+  <div class="pf">
+    <a class="pfcard" href="https://drsohil.freebuff.site/" target="_blank" rel="noopener noreferrer">
+      <span class="pfk">Portfolio</span>
+      <b>Physician, Author, Builder</b>
+      <span class="pfd">Practice, books, papers and the software — the whole portrait on one page.</span>
+      <span class="pfu">drsohil.freebuff.site</span>
+    </a>
+    <a class="pfcard" href="https://sites.google.com/view/dr-sohil-momi/home" target="_blank" rel="noopener noreferrer">
+      <span class="pfk">Portfolio</span>
+      <b>Healing Heart</b>
+      <span class="pfd">The clinic's own page — HEALING HEART, on Google Sites.</span>
+      <span class="pfu">sites.google.com/view/dr-sohil-momi</span>
+    </a>
+    <a class="pfcard" href="https://about.me/drsohil" target="_blank" rel="noopener noreferrer">
+      <span class="pfk">Profile</span>
+      <b>about.me</b>
+      <span class="pfd">Writer, photographer and doctor in Vadodara — the short profile.</span>
+      <span class="pfu">about.me/drsohil</span>
+    </a>
+    <a class="pfcard" href="https://www.linkedin.com/in/drsamz" target="_blank" rel="noopener noreferrer">
+      <span class="pfk">Professional</span>
+      <b>LinkedIn</b>
+      <span class="pfd">Roles, professional history and posts.</span>
+      <span class="pfu">linkedin.com/in/drsamz</span>
+    </a>
+    <a class="pfcard" href="https://github.com/drsamonline" target="_blank" rel="noopener noreferrer">
+      <span class="pfk">Source</span>
+      <b>GitHub</b>
+      <span class="pfd">Every repository, release and line of source, in the open.</span>
+      <span class="pfu">github.com/drsamonline</span>
+    </a>
+    <a class="pfcard" href="https://drsamonline.github.io/Matneo/" target="_blank" rel="noopener noreferrer">
+      <span class="pfk">Shop</span>
+      <b>Matneo</b>
+      <span class="pfd">Books, a course and software licences from one desk in Vadodara.</span>
+      <span class="pfu">drsamonline.github.io/Matneo</span>
+    </a>
+    <a class="pfcard" href="https://www.amazon.com/stores/author/B08ZT331LY/allbooks" target="_blank" rel="noopener noreferrer">
+      <span class="pfk">Books</span>
+      <b>Amazon author store</b>
+      <span class="pfd">The books, in paperback and on Kindle.</span>
+      <span class="pfu">amazon.com/stores/author</span>
+    </a>
+    <a class="pfcard" href="https://ko-fi.com/matneo" target="_blank" rel="noopener noreferrer">
+      <span class="pfk">Support</span>
+      <b>Ko-fi</b>
+      <span class="pfd">One person, no company, no ads — any amount, or none.</span>
+      <span class="pfu">ko-fi.com/matneo</span>
+    </a>
+    <a class="pfcard" href="https://www.reddit.com/user/drsambaroda" target="_blank" rel="noopener noreferrer">
+      <span class="pfk">Community</span>
+      <b>Reddit</b>
+      <span class="pfd">u/drsambaroda — questions answered in public.</span>
+      <span class="pfu">reddit.com/user/drsambaroda</span>
+    </a>
+    <a class="pfcard" href="https://www.facebook.com/msohil" target="_blank" rel="noopener noreferrer">
+      <span class="pfk">Community</span>
+      <b>Facebook</b>
+      <span class="pfd">The personal account, in the open.</span>
+      <span class="pfu">facebook.com/msohil</span>
+    </a>
+    <a class="pfcard" href="mailto:sohilmomin2000@gmail.com">
+      <span class="pfk">Contact</span>
+      <b>Email</b>
+      <span class="pfd">sohilmomin2000@gmail.com — the fastest way to reach me.</span>
+      <span class="pfu">sohilmomin2000@gmail.com</span>
+    </a>
+  </div>
+</div></section>
+
 <footer id="support"><div class="wrap">
   <div class="fgrid2">
     <div>
@@ -482,6 +574,9 @@ a.btn.solid{color:#ffffff!important}   /* 3.55 -> 5.9 on #8a6414 */
       <h4 style="margin-top:20px">Elsewhere</h4>
       <div class="sup">
         <a href="music/">Music</a>
+        <a href="https://drsohil.freebuff.site/" target="_blank" rel="noopener noreferrer">Portfolio</a>
+        <a href="https://www.linkedin.com/in/drsamz" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="https://about.me/drsohil" target="_blank" rel="noopener noreferrer">about.me</a>
         <a href="https://github.com/drsamonline" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://www.amazon.com/stores/author/B08ZT331LY/allbooks?ccs_id=aed72b9f-71d9-41dc-adee-e9368a317acc" target="_blank" rel="noopener noreferrer">Books</a>
         <a href="mailto:sohilmomin2000@gmail.com">Email</a>

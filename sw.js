@@ -14,7 +14,7 @@
  *      wearing a different hat.
  */
 
-const CACHE = 'hub-2026-11-10-2';
+const CACHE = 'hub-2026-12-03-1';
 
 const SHELL = [
   '/',

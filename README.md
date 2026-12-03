@@ -69,6 +69,7 @@ No third-party screenshot host, no runtime GitHub API call, no analytics.
 |---|---|
 | `index.html` | The hub. Contains the `CURATED` map (source of curated fields) and the embedded snapshot. |
 | `repos.json` | Build-time data the page fetches at runtime. |
+| `index.html` → `#portfolio` | Hand-written section listing the portfolio sites, profiles, shop and books. It sits outside every generated block, so the daily build never rewrites it. |
 | `tools/build_hub.py` | Fetches the API, merges with `CURATED`, writes `repos.json` + snapshot + JSON-LD + sitemap. |
 | `tools/capture_shots.py` | Captures and encodes the local thumbnails. |
 | `tools/placeholders.py` | Branded fallback thumbnail. |
