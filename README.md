@@ -1,5 +1,10 @@
 # drsamonline.github.io
 
+<!-- visual:start -->
+<p align="center">
+  <img src="assets/readme/card.svg" alt="drsamonline.github.io — Personal project index — a self-updating page that reads the GitHub API so new repositories appear automatically. Served at drsamonline.github.io" width="100%">
+</p>
+<!-- visual:end -->
 
 ![Screenshot](docs/shot.png)
 The personal project index for **Dr Sohil Momin**, served by GitHub Pages at
