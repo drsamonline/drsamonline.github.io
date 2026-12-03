@@ -1,18 +1,18 @@
 {
- "generated_at": "2026-12-03T10:53:35Z",
+ "generated_at": "2026-12-03T19:56:03Z",
  "owner": "drsamonline",
- "count": 155,
+ "count": 156,
  "kits": 31,
  "counts": {
-  "total": 197,
-  "public": 197,
+  "total": 198,
+  "public": 198,
   "private": 0,
-  "source": 193,
+  "source": 194,
   "fork": 4,
   "empty": 0,
   "archived": 4,
   "excluded": 11,
-  "counted": 186
+  "counted": 187
  },
  "repos": [
   {
@@ -62,7 +62,7 @@
    "tag": "",
    "lang": "JavaScript",
    "stars": 1,
-   "pushed": "2026-12-03T10:04:30Z",
+   "pushed": "2026-12-03T12:00:15Z",
    "archived": false,
    "topics": [
     "documeentation",
@@ -269,7 +269,7 @@
    "tag": "",
    "lang": "TypeScript",
    "stars": 0,
-   "pushed": "2026-12-03T10:28:55Z",
+   "pushed": "2026-12-03T12:14:16Z",
    "archived": false,
    "topics": [
     "apexgame",
@@ -1968,7 +1968,7 @@
    "tag": "",
    "lang": "Rust",
    "stars": 1,
-   "pushed": "2026-12-03T09:20:07Z",
+   "pushed": "2026-12-03T12:57:57Z",
    "archived": false,
    "topics": [
     "cli",
@@ -2334,7 +2334,7 @@
    "tag": "",
    "lang": "TypeScript",
    "stars": 1,
-   "pushed": "2026-12-03T10:39:42Z",
+   "pushed": "2026-12-03T15:09:21Z",
    "archived": false,
    "topics": [
     "3d",
@@ -2567,7 +2567,7 @@
    "tag": "",
    "lang": "HTML",
    "stars": 1,
-   "pushed": "2026-12-03T09:21:25Z",
+   "pushed": "2026-12-03T16:55:33Z",
    "archived": false,
    "topics": [],
    "hasPages": false,
@@ -3596,7 +3596,7 @@
    "tag": "",
    "lang": "Rust",
    "stars": 3,
-   "pushed": "2026-12-03T09:22:38Z",
+   "pushed": "2026-12-03T19:37:10Z",
    "archived": false,
    "topics": [
     "compiler",
@@ -3806,7 +3806,7 @@
    "tag": "",
    "lang": "JavaScript",
    "stars": 1,
-   "pushed": "2026-12-03T10:13:18Z",
+   "pushed": "2026-12-03T11:47:40Z",
    "archived": false,
    "topics": [],
    "hasPages": true,
@@ -5045,6 +5045,36 @@
    "source": "https://github.com/drsamonline/unstoppable-mind-companion",
    "releases": "https://github.com/drsamonline/unstoppable-mind-companion/releases",
    "shot": "assets/shots/unstoppable-mind-companion.webp"
+  },
+  {
+   "name": "Veldra",
+   "key": "veldra",
+   "kit": false,
+   "desc": "A town that builds itself. One hero who has to hold it.",
+   "cat": "other",
+   "catLabel": "Other / New",
+   "demo": false,
+   "feat": false,
+   "rel": false,
+   "kicker": "",
+   "tag": "",
+   "lang": "JavaScript",
+   "stars": 1,
+   "pushed": "2026-12-03T19:12:38Z",
+   "archived": false,
+   "topics": [
+    "build",
+    "game",
+    "games",
+    "rpg-game",
+    "rts-game",
+    "town-architecture-and-engineering"
+   ],
+   "hasPages": true,
+   "landing": "https://drsamonline.github.io/Veldra/",
+   "source": "https://github.com/drsamonline/Veldra",
+   "releases": "https://github.com/drsamonline/Veldra/releases",
+   "shot": "assets/shots/Veldra.webp"
   },
   {
    "name": "volumen",

@@ -1,11 +1,11 @@
 {
- "generated_at": "2026-12-03T10:53:39Z",
+ "generated_at": "2026-12-03T19:56:25Z",
  "shots": {
   "APEX": {
    "bytes": 13694,
-   "captured": "2026-12-03T10:51:03Z",
+   "captured": "2026-12-03T19:56:11Z",
    "source": "https://drsamonline.github.io/APEX/",
-   "source_pushed": "2026-12-03T10:28:55Z",
+   "source_pushed": "2026-12-03T12:14:16Z",
    "status": "ok"
   },
   "Aethelgard-Engine": {
@@ -37,10 +37,10 @@
    "status": "ok"
   },
   "CLDR": {
-   "bytes": 15588,
-   "captured": "2026-12-03T09:37:56Z",
+   "bytes": 15542,
+   "captured": "2026-12-03T19:56:14Z",
    "source": "https://drsamonline.github.io/CLDR/",
-   "source_pushed": "2026-12-03T09:20:07Z",
+   "source_pushed": "2026-12-03T12:57:57Z",
    "status": "ok"
   },
   "Cobble": {
@@ -62,7 +62,7 @@
    "captured": null,
    "reason": "Error",
    "source": "",
-   "source_pushed": "2026-12-03T09:21:25Z",
+   "source_pushed": "2026-12-03T16:55:33Z",
    "status": "placeholder"
   },
   "GAMEASSETS2": {
@@ -138,9 +138,9 @@
   },
   "NEO": {
    "bytes": 20242,
-   "captured": "2026-12-03T09:40:10Z",
+   "captured": "2026-12-03T19:56:19Z",
    "source": "https://drsamonline.github.io/NEO/",
-   "source_pushed": "2026-12-03T09:22:38Z",
+   "source_pushed": "2026-12-03T19:37:10Z",
    "status": "ok"
   },
   "NIDHI": {
@@ -151,10 +151,10 @@
    "status": "ok"
   },
   "Nived": {
-   "bytes": 15936,
-   "captured": "2026-12-03T10:51:45Z",
+   "bytes": 16172,
+   "captured": "2026-12-03T19:56:22Z",
    "source": "https://drsamonline.github.io/Nived/",
-   "source_pushed": "2026-12-03T10:13:18Z",
+   "source_pushed": "2026-12-03T11:47:40Z",
    "status": "ok"
   },
   "Repertorium-Publicum": {
@@ -227,6 +227,13 @@
    "source_pushed": "2026-12-03T09:24:40Z",
    "status": "ok"
   },
+  "Veldra": {
+   "bytes": 18082,
+   "captured": "2026-12-03T19:56:25Z",
+   "source": "https://drsamonline.github.io/Veldra/",
+   "source_pushed": "2026-12-03T19:12:38Z",
+   "status": "ok"
+  },
   "a2z": {
    "bytes": 19450,
    "captured": "2026-12-03T09:34:56Z",
@@ -236,9 +243,9 @@
   },
   "abhilekh": {
    "bytes": 13338,
-   "captured": "2026-12-03T10:50:58Z",
+   "captured": "2026-12-03T19:56:09Z",
    "source": "https://drsamonline.github.io/abhilekh/",
-   "source_pushed": "2026-12-03T10:04:30Z",
+   "source_pushed": "2026-12-03T12:00:15Z",
    "status": "ok"
   },
   "accent-oracle": {
@@ -810,10 +817,10 @@
    "status": "ok"
   },
   "eldervale": {
-   "bytes": 13988,
-   "captured": "2026-12-03T10:51:24Z",
+   "bytes": 13990,
+   "captured": "2026-12-03T19:56:17Z",
    "source": "https://drsamonline.github.io/eldervale/",
-   "source_pushed": "2026-12-03T10:39:42Z",
+   "source_pushed": "2026-12-03T15:09:21Z",
    "status": "ok"
   },
   "eon-commando": {
