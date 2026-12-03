@@ -4455,7 +4455,10 @@
    "core": 9
   }
  },
- "statsNote": "Per-chapter counts are from the standard's own summary table. That table sums to 638 elements against a stated total of 639; the difference is in the source, not in this count."
+ "statsNote": "Per-chapter counts are from the standard's own summary table. That table sums to 638 elements against a stated total of 639; the difference is in the source, not in this count.",
+ "publisher": "National Accreditation Board for Hospitals & Healthcare Providers",
+ "document": "NABH Accreditation Standards for Hospitals, 6th Edition",
+ "checked": "November 2026"
 };
   if (typeof module !== "undefined" && module.exports) module.exports = PACK;
   if (root) { root.ABHILEKH_PACKS = (root.ABHILEKH_PACKS || []).concat([PACK]); }

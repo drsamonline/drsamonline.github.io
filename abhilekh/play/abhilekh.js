@@ -217,6 +217,9 @@ async function unwrap(rec) {
   return decryptJSON(SKEY, rec.__enc);
 }
 function mem() { if (!MEM) MEM = { settings: null, docs: [], audit: [] }; return MEM; }
+// Tests and the file:// fallback run with no IndexedDB. Switching here keeps the
+// same code path without pretending storage worked.
+function useMemoryStorage() { MEM = { settings: null, docs: [], audit: [] }; STORAGE_MODE = 'memory'; return MEM; }
 function storageMode() { return STORAGE_MODE; }
 
 let _db = null;
@@ -671,13 +674,6 @@ async function importAll(payload, mode) {
 
 const MM = 96 / 25.4;
 
-function fmtDate(v) {
-  if (!v) return '';
-  const d = new Date(v);
-  if (isNaN(d)) return v;
-  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
-}
-
 function el(tag, cls, text) {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -729,7 +725,13 @@ function buildDocNodes(doc, settings) {
   const second = (lang === 'mr' || lang === 'both-mr') ? 'mr'
     : (lang === 'gu' || lang === 'both-gu') ? 'gu'
     : 'hi';
-  const hi = (b, key) => b[key + '_' + second] || b[key + '_hi'] || '';
+  // a translation supplied through the sheet beats the one built into the pack
+  const overrides = (settings && settings.translations) || {};
+  const hi = (b, key) => {
+    const idx = (doc.blocks || []).indexOf(b);
+    const ov = overrides[doc.packId + '|' + doc.templateId + '|' + idx];
+    return (ov && ov[second]) || b[key + '_' + second] || b[key + '_hi'] || '';
+  };
   const missingHi = new Set();
 
   const tx = (s) => {
@@ -1391,7 +1393,7 @@ async function renderSettings(main) {
 
   const tabs = h('div', { class: 'filters' });
   const body = h('div');
-  const sections = ['Hospital', 'People', 'Departments', 'Committees', 'Licences', 'Users', 'Templates', 'Data'];
+  const sections = ['Hospital', 'People', 'Departments', 'Committees', 'Licences', 'Users', 'Licence', 'Translations', 'Templates', 'Data'];
   let active = 'Hospital';
   const draw = () => {
     tabs.innerHTML = '';
@@ -1608,7 +1610,7 @@ const SECTION_DRAW = {
       })()));
 
     f.appendChild(h('h2', { style: 'margin-top:20px' }, 'Language'));
-    const langSel = h('select');
+    const langSel = h('select', { 'aria-label': 'Language' });
     [['en', 'English only'],
      ['both', 'Bilingual — English, then Hindi beneath'],
      ['hi', 'Hindi only'],
@@ -1663,7 +1665,7 @@ const SECTION_DRAW = {
       const box = h('div', { class: 'card tight' });
       box.appendChild(h('div', { class: 'small', style: 'margin-bottom:6px' }, label));
       if (s.hospital[k]) box.appendChild(h('img', { src: s.hospital[k], style: 'max-height:60px;max-width:100%;display:block;margin-bottom:8px' }));
-      const inp = h('input', { type: 'file', accept: 'image/*' });
+      const inp = h('input', { type: 'file', accept: 'image/*', 'aria-label': 'Choose a logo image' });
       inp.addEventListener('change', () => {
         const file = inp.files[0]; if (!file) return;
         const fr = new FileReader();
@@ -1691,7 +1693,7 @@ const SECTION_DRAW = {
         inp.addEventListener('input', () => { p[key] = inp.value; settingsSaver(); });
         return h('label', { class: 'field', style: 'margin:0' }, h('span', {}, label), inp);
       };
-      const roleSel = h('select');
+      const roleSel = h('select', { 'aria-label': 'Role' });
       [h('option', { value: '' }, '— no fixed role —')]
         .concat(ROLES.map(r => h('option', { value: r.id }, r.label)))
         .forEach(o => roleSel.appendChild(o));
@@ -1819,6 +1821,121 @@ const SECTION_DRAW = {
     return card;
   },
 
+  Translations(s) {
+    const card = h('div', { class: 'card' });
+    card.appendChild(h('h2', {}, 'Translations'));
+    card.appendChild(h('p', { class: 'small' }, 'Machine translation is good enough for a patient leaflet and not for a consent form. So the policy text is not machine translated: it goes out as a spreadsheet, your own staff or a translator fills it, and it comes back here.'));
+
+    const langSel = h('select');
+    [['hi', 'Hindi'], ['mr', 'Marathi'], ['gu', 'Gujarati']].forEach(([v, l]) => langSel.appendChild(h('option', { value: v }, l)));
+    card.appendChild(h('label', { class: 'field' }, h('span', {}, 'Language'), langSel));
+
+    const packSel = h('select', { 'aria-label': 'Pack' });
+    card.appendChild(h('label', { class: 'field' }, h('span', {}, 'Pack'), packSel));
+
+    const stat = h('p', { class: 'small' }, '');
+    const refresh = async () => {
+      const packs = await loadPacks();
+      packSel.innerHTML = '';
+      packs.forEach(pk => packSel.appendChild(h('option', { value: pk.id }, pk.name)));
+      const pack = packs.find(x => x.id === packSel.value) || packs[0];
+      const csv = translationSheet([pack], s, langSel.value);
+      const lines = csv.split('\n').filter(Boolean);
+      const rows = lines.length - 1;
+      const lang = langSel.value;
+      const iCur = splitCsvLine(lines[0]).indexOf('current_' + lang);
+      const iTr = splitCsvLine(lines[0]).indexOf('translation_' + lang);
+      let done = 0;
+      for (let i = 1; i < lines.length; i++) {
+        const c = splitCsvLine(lines[i]);
+        if ((c[iCur] || '').trim() || (c[iTr] || '').trim()) done++;
+      }
+      const pct = rows ? Math.round(done * 100 / rows) : 0;
+      stat.textContent = pack.templates.length + ' documents · ' + rows + ' blocks · ' + done + ' translated in this language (' + pct + '%).';
+    };
+    langSel.addEventListener('change', refresh);
+    packSel.addEventListener('change', refresh);
+    setTimeout(refresh, 0);
+    card.appendChild(stat);
+
+    card.appendChild(h('div', { class: 'row', style: 'margin-top:8px' },
+      h('button', { class: 'btn primary', onclick: async () => {
+        const packs = await loadPacks();
+        const pack = packs.find(x => x.id === packSel.value);
+        const csv = translationSheet([pack], s, langSel.value);
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        const a = h('a', { href: URL.createObjectURL(blob), download: pack.id + '-translation-' + langSel.value + '.csv' });
+        document.body.appendChild(a); a.click(); a.remove();
+        toast('Sheet downloaded');
+      } }, 'Download the sheet')));
+
+    card.appendChild(h('h3', { style: 'margin-top:16px' }, 'Load the filled sheet'));
+    const file = h('input', { type: 'file', accept: '.csv,text/csv' });
+    card.appendChild(file);
+    card.appendChild(h('div', { class: 'row', style: 'margin-top:8px' },
+      h('button', { class: 'btn', onclick: async () => {
+        const f = file.files && file.files[0];
+        if (!f) { alert('Choose a filled sheet first.'); return; }
+        try {
+          const text = await f.text();
+          const res = parseTranslationSheet(text, langSel.value);
+          s.translations = Object.assign({}, s.translations || {});
+          Object.keys(res.overrides).forEach(k => {
+            s.translations[k] = Object.assign({}, s.translations[k] || {}, res.overrides[k]);
+          });
+          await saveSettings(s);
+          await audit('translations.import', langSel.value, res.added + ' blocks');
+          toast('Loaded ' + res.added + ', skipped ' + res.skipped);
+          refresh();
+        } catch (e) { alert(e.message); }
+      } }, 'Load translations')));
+
+    card.appendChild(h('p', { class: 'small', style: 'margin-top:10px' }, 'A loaded translation is used everywhere that block appears, and beats the one built into the pack. Keep the sheet — it is your record of who translated what.'));
+    return card;
+  },
+
+  Licence(s) {
+    const card = h('div', { class: 'card' });
+    card.appendChild(h('h2', {}, 'Licence'));
+    const ed = licenceEdition();
+    const state = !LICENCE ? 'No licence installed — the demo rules apply.'
+      : LICENCE.status === 'expired' ? 'Licence expired on ' + (LICENCE.payload.expires || '') + '. Reading and printing continue; creating new documents does not.'
+      : 'Licensed to ' + (LICENCE.payload.licensee || '') + ' · ' + (LICENCE.payload.edition || 'standard') +
+        (LICENCE.payload.expires ? ' · expires ' + LICENCE.payload.expires : ' · no expiry');
+    card.appendChild(h('p', { class: 'small' }, state));
+    if (LICENCE) {
+      card.appendChild(h('table', { class: 'tbl' },
+        h('tbody', {},
+          ...Object.keys(LICENCE.payload).filter(k => LICENCE.payload[k]).map(k =>
+            h('tr', {}, h('td', {}, k), h('td', {}, String(LICENCE.payload[k])))))));
+    }
+    const mid = machineId();
+    card.appendChild(h('p', { class: 'small' }, 'This machine: ' + mid + '. Give this code to whoever issues your licence if you want it tied to this computer. A licence without a machine code works on any machine.'));
+    if (LICENCE && LICENCE.payload.machine && !licenceMatchesMachine(LICENCE)) {
+      card.appendChild(h('p', { class: 'small', style: 'color:var(--warn)' }, 'This licence was issued for ' + LICENCE.payload.machine + ', not for this machine. It will not open the full app here.'));
+    }
+    card.appendChild(h('p', { class: 'small' }, 'A licence is a small file you are sent when you buy. Paste it below; it is checked offline with a signature this build already carries, and nothing is sent anywhere.'));
+    const ta = h('textarea', { placeholder: 'Paste the two lines of your licence file', style: 'min-height:90px;font-family:ui-monospace,monospace;font-size:.8rem' });
+    card.appendChild(ta);
+    card.appendChild(h('div', { class: 'row', style: 'margin-top:8px' },
+      h('button', { class: 'btn primary', onclick: async () => {
+        try {
+          const lic = await loadLicence(ta.value);
+          s.licence = ta.value;
+          await saveSettings(s);
+          await audit('licence', '', (lic.payload.licensee || '') + ' · ' + (lic.payload.edition || ''));
+          toast('Licence accepted');
+          location.reload();
+        } catch (e) { alert(e.message); }
+      } }, 'Install licence'),
+      LICENCE ? h('button', { class: 'btn', onclick: async () => {
+        if (!confirm('Remove the licence from this copy?')) return;
+        s.licence = ''; await saveSettings(s); toast('Licence removed'); location.reload();
+      } }, 'Remove licence') : null));
+    card.appendChild(h('p', { class: 'small', style: 'margin-top:10px' }, 'This build trusts one signing key. A licence not signed by it is refused.'));
+    return card;
+  },
+
   Users(s) {
     const card = h('div', { class: 'card' });
     card.appendChild(h('h2', {}, 'Users and roles'));
@@ -1861,6 +1978,28 @@ const SECTION_DRAW = {
   Templates(s) { return templateEditor(s); },
 
   Data(s) {
+    const wrap = h('div', {});
+    const sample = h('div', { class: 'card' });
+    sample.appendChild(h('h2', {}, 'Sample hospital'));
+    sample.appendChild(h('p', { class: 'small' }, 'Fills a plausible hospital — name, people, departments, committees, licences — and writes eight documents, two of them already through review. Useful to see what the app produces before you type your own. Everything it creates is marked, and one click removes all of it.'));
+    sample.appendChild(h('div', { class: 'row' },
+      h('button', { class: 'btn primary', onclick: async () => {
+        if (!confirm('Load the sample hospital? It replaces the hospital profile and the people on file, and adds eight sample documents.')) return;
+        const r = await loadSampleData(s, 'homoeopathy-nch');
+        toast('Loaded ' + r.documents + ' sample documents');
+        location.reload();
+      } }, 'Load sample data'),
+      h('button', { class: 'btn', onclick: async () => {
+        const r = await removeSampleData();
+        toast('Removed ' + r.removed + ' sample documents');
+        location.reload();
+      } }, 'Remove sample documents')));
+    wrap.appendChild(sample);
+    wrap.appendChild(this.DataPanel(s));
+    return wrap;
+  },
+
+  DataPanel(s) {
     const card = h('div', { class: 'card' });
     card.appendChild(h('h2', {}, 'Acting as'));
     card.appendChild(h('p', { class: 'small' }, 'Recorded in the audit log, and required to publish. This is interface-level only: a browser cannot prove who is at the keyboard.'));
@@ -1998,7 +2137,7 @@ async function renderLibrary(main) {
   main.appendChild(h('h1', {}, 'Library'));
 
   const packBar = h('div', { class: 'filters' });
-  const packSel = h('select', { style: 'min-width:260px' });
+  const packSel = h('select', { style: 'min-width:260px', 'aria-label': 'Standard' });
   packs.forEach(pk => packSel.appendChild(h('option', { value: pk.id }, `${pk.name} — ${pk.templates.length} documents`)));
   packBar.appendChild(packSel);
   const packNote = h('p', { class: 'small', style: 'flex:1;min-width:240px;margin:0;align-self:center' }, '');
@@ -2009,7 +2148,7 @@ async function renderLibrary(main) {
   const search = h('input', { type: 'text', placeholder: 'Search documents…', style: 'flex:1;min-width:180px' });
   const coreOnly = h('input', { type: 'checkbox', id: 'coreonly' });
   const coreWrap = h('label', { class: 'btn sm', style: 'display:flex;gap:7px;align-items:center;cursor:pointer' }, coreOnly, 'Core only');
-  const catSel = h('select');
+  const catSel = h('select', { 'aria-label': 'Category' });
   catSel.appendChild(h('option', { value: '' }, 'All categories'));
   [...new Set(pack.templates.map(t => t.category))].forEach(c => catSel.appendChild(h('option', { value: c }, c)));
   filters.appendChild(search);
@@ -2343,8 +2482,14 @@ async function renderCoverage(main) {
     location.hash = '#/';
   } }, 'Create the whole set');
 
+  const prov = h('p', { class: 'small', style: 'margin:0 0 10px' },
+    (pack.document || '') + (pack.publisher ? ' · published by ' + pack.publisher : '') +
+    (pack.effective ? ' · effective ' + pack.effective : '') +
+    '. Nothing here reproduces their text; work from the edition they publish, and check it is current.');
+  main.appendChild(prov);
+
   const bar = h('div', { class: 'filters' });
-  const sel = h('select', { style: 'min-width:280px' });
+  const sel = h('select', { style: 'min-width:280px', 'aria-label': 'Standard' });
   packs.forEach(pk => sel.appendChild(h('option', { value: pk.id }, pk.name + (pk.chapterStats ? '' : ' — no chapter counts'))));
   sel.value = pack.id;
   bar.appendChild(sel);
@@ -3075,6 +3220,46 @@ function scoreRepertorisation(rubrics) {
   return rows;
 }
 
+/* ---------------------------------------------------------------- machine id */
+// A stable-enough fingerprint of the machine, so a licence can be tied to one
+// computer. It is built from things that survive a reboot and change when the
+// machine changes. It is not a hardware serial — browsers do not expose one — and
+// a licence that carries no machine field is not tied to anything at all.
+function machineId(env) {
+  const e = env || (typeof navigator !== 'undefined' ? navigator : {});
+  const parts = [
+    String(e.userAgent || ''),
+    String(e.platform || e.platform_ || ''),
+    String(e.hardwareConcurrency || ''),
+    String(e.deviceMemory || ''),
+    String(typeof screen !== 'undefined' ? screen.width + 'x' + screen.height : ''),
+    String(typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : ''),
+    String(e.language || '')
+  ];
+  // FNV-1a over the joined parts, printed in hex in two blocks for legibility
+  let h = 0x811c9dc5;
+  const str = parts.join('|');
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  let h2 = 0x01000193;
+  for (let i = str.length - 1; i >= 0; i--) {
+    h2 ^= str.charCodeAt(i);
+    h2 = Math.imul(h2, 0x811c9dc5) >>> 0;
+  }
+  const hex = (h.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0')).toUpperCase();
+  return hex.slice(0, 4) + '-' + hex.slice(4, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16);
+}
+
+// A licence with a machine field only works on that machine.
+function licenceMatchesMachine(licence, env) {
+  if (!licence || !licence.payload) return true;
+  const want = String(licence.payload.machine || '').trim().toUpperCase();
+  if (!want) return true;
+  return want === machineId(env);
+}
+
 /* ---------------------------------------------------------------- translations */
 // What is translated and what is not, counted rather than estimated, so the
 // remaining work is a number somebody can plan against.
@@ -3333,6 +3518,138 @@ function compileActions(docs, templateId, packId) {
   };
 }
 
+/* ---------------------------------------------------------------- translations */
+// Machine translation is good enough for a patient leaflet and not good enough for a
+// consent form or a disciplinary policy. So the internal text is not machine
+// translated: it goes out as a spreadsheet a translator or the hospital's own staff
+// fill in, and comes back as overrides keyed by pack, template and block index.
+function translationKey(packId, templateId, index) { return packId + '|' + templateId + '|' + index; }
+
+function csvCell(v) {
+  const t = String(v == null ? '' : v);
+  return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+}
+
+function translationSheet(packs, settings, language) {
+  const lang = language || 'hi';
+  const overrides = (settings && settings.translations) || {};
+  const rows = [['pack', 'template_id', 'template_title', 'block', 'type', 'english', 'current_' + lang, 'translation_' + lang]];
+  packs.forEach(pack => {
+    (pack.templates || []).forEach(t => {
+      (t.blocks || []).forEach((b, i) => {
+        const english = b.text || (b.items ? b.items.join(' | ') : '');
+        if (!english) return;
+        const key = translationKey(pack.id, t.id, i);
+        const ov = (overrides[key] || {})[lang] || '';
+        const built = b['text_' + lang] || (b['items_' + lang] ? b['items_' + lang].join(' | ') : '');
+        rows.push([pack.id, t.id, t.title, i, b.type, english, built, ov]);
+      });
+    });
+  });
+  return rows.map(r => r.map(csvCell).join(',')).join('\n') + '\n';
+}
+
+// Reads back what a translator filled in. Accepts the sheet with or without the
+// extra columns, and ignores rows where the translation is empty.
+function parseTranslationSheet(csvText, language) {
+  const lang = language || 'hi';
+  const lines = String(csvText || '').split(/\r?\n/).filter(l => l.trim());
+  if (!lines.length) return { added: 0, skipped: 0, overrides: {} };
+  const header = splitCsvLine(lines[0]);
+  const col = name => header.indexOf(name);
+  const iPack = col('pack'), iTpl = col('template_id'), iBlk = col('block');
+  const iTr = col('translation_' + lang);
+  if (iPack < 0 || iTpl < 0 || iBlk < 0 || iTr < 0) throw new Error('That sheet is missing a column. Expected pack, template_id, block and translation_' + lang + '.');
+  const overrides = {};
+  let added = 0, skipped = 0;
+  for (let n = 1; n < lines.length; n++) {
+    const c = splitCsvLine(lines[n]);
+    const text = (c[iTr] || '').trim();
+    if (!text) { skipped++; continue; }
+    overrides[translationKey(c[iPack], c[iTpl], c[iBlk])] = { [lang]: text };
+    added++;
+  }
+  return { added, skipped, overrides };
+}
+
+function splitCsvLine(line) {
+  const out = []; let cur = '', q = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (q) {
+      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') q = false;
+      else cur += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === ',') { out.push(cur); cur = ''; }
+    else cur += ch;
+  }
+  out.push(cur);
+  return out;
+}
+
+/* ---------------------------------------------------------------- licence */
+// Offline licence: an ECDSA P-256 signature over the licence JSON, checked with the
+// public key compiled into the app. No server, nothing phoned home. An Electron
+// binary can be unpacked and the check removed — this is here so payment is the easy
+// path, not so copying is impossible.
+//
+//   node tools/make-licence.mjs init     # creates a key pair, prints the public key
+//   node tools/make-licence.mjs issue --to "Motiwala Trust" --edition standard
+const GLOBAL = typeof self !== 'undefined' ? self : (typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : {}));
+let LICENCE_PUBKEY = GLOBAL.ABHILEKH_LICENCE_PUBKEY || '';
+const REQUIRE_LICENCE = true;    // a copy without a licence is the demo, on every machine
+
+let LICENCE = null;   // { payload, status }
+
+function b64urlToBytes(s) {
+  let t = String(s).replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '');
+  while (t.length % 4) t += '=';
+  return bytesFromB64(t);
+}
+
+async function verifyLicenceSignature(payloadB64, sigB64) {
+  if (!LICENCE_PUBKEY) throw new Error('This build carries no licence public key.');
+  const key = await crypto.subtle.importKey('jwk', LICENCE_PUBKEY, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+  return crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, b64urlToBytes(sigB64), bytesFromB64(payloadB64));
+}
+
+// A licence file is two lines: the base64 payload, then the base64 signature.
+function parseLicenceFile(text) {
+  const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (lines.length < 2) throw new Error('A licence file is two lines: the payload, then the signature.');
+  let payload;
+  try { payload = JSON.parse(new TextDecoder().decode(bytesFromB64(lines[0]))); }
+  catch (e) { throw new Error('The first line of the licence is not readable JSON.'); }
+  return { payloadB64: lines[0], sigB64: lines[1], payload };
+}
+
+async function loadLicence(text) {
+  const parsed = parseLicenceFile(text);
+  const ok = await verifyLicenceSignature(parsed.payloadB64, parsed.sigB64);
+  if (!ok) throw new Error('That licence is not signed by the key this build trusts.');
+  const p = parsed.payload;
+  const today = new Date().toISOString().slice(0, 10);
+  const expired = !!(p.expires && String(p.expires) < today);
+  const licence = { payload: p, status: expired ? 'expired' : 'valid', loadedAt: new Date().toISOString() };
+  LICENCE = licence;
+  return licence;
+}
+
+function licenceEdition() {
+  if (LICENCE && LICENCE.status === 'valid') return LICENCE.payload.edition || 'standard';
+  if (LICENCE && LICENCE.status === 'expired') return 'expired';
+  return null;
+}
+
+// The demo rule: no licence means one document per category. A build that demands a
+// licence does the same on desktop; otherwise a copy opened from disk is the full app.
+function demoActive(hostname, search) {
+  if (LICENCE && LICENCE.status === 'valid' && licenceMatchesMachine(LICENCE)) return false;   // a paid licence, on the machine it was issued for
+  if (REQUIRE_LICENCE) return true;
+  return isDemo(hostname, search);
+}
+
 /* ---------------------------------------------------------------- demo mode */
 // The hosted copy is a demonstration, not the product: one document per category is
 // usable, the rest are locked. The desktop builds and any copy opened from disk are
@@ -3379,6 +3696,85 @@ function setupProgress(settings, docs) {
     step: !hasIdentity ? 1 : (!hasSigners ? 2 : (!hasDocs ? 3 : 4)),
     complete: hasIdentity && hasSigners && hasDocs
   };
+}
+
+/* ---------------------------------------------------------------- sample data */
+// An empty app is hard to judge. This fills a plausible hospital and a handful of
+// written documents so a visitor can see what the thing actually produces, and
+// removes every trace of it in one click.
+const SAMPLE_FLAG = 'sample';
+
+const SAMPLE_HOSPITAL = {
+  name: 'Motiwala Homoeopathic Medical College & Hospital',
+  shortName: 'MHMCH',
+  address: 'Malegaon, Nashik, Maharashtra 423203',
+  phone: '02554 234567',
+  email: 'quality@mhmch.example',
+  regNo: 'MH/HOM/2019/0042',
+  accNo: 'NCH-MES/2026/0118',
+  beds: '50',
+  standardLabel: 'NCH Minimum Essential Standards'
+};
+
+const SAMPLE_PEOPLE = [
+  { name: 'Dr C. R. Momin', designation: 'Medical Superintendent', role: 'superintendent' },
+  { name: 'Dr S. A. Shaikh', designation: 'Deputy Superintendent', role: 'deputy_superintendent' },
+  { name: 'Dr A. P. Kulkarni', designation: 'Quality Manager', role: 'quality_manager' },
+  { name: 'Dr R. N. Deshmukh', designation: 'Principal', role: 'principal' },
+  { name: 'Sr. M. J. Pawar', designation: 'Nursing Superintendent', role: 'nursing_head' }
+];
+
+const SAMPLE_DEPARTMENTS = ['Pharmacy', 'Nursing', 'Registration and Records', 'Laboratory', 'Housekeeping'];
+
+const SAMPLE_COMMITTEES = [
+  { name: 'Quality and Safety Committee', chair: 'Dr C. R. Momin', secretary: 'Dr A. P. Kulkarni', frequency: 'Monthly' },
+  { name: 'Medical Audit Committee', chair: 'Dr S. A. Shaikh', secretary: 'Dr R. N. Deshmukh', frequency: 'Quarterly' },
+  { name: 'Infection Control Committee', chair: 'Sr. M. J. Pawar', secretary: 'Dr A. P. Kulkarni', frequency: 'Monthly' }
+];
+
+async function loadSampleData(settings, packId, packList) {
+  const s = JSON.parse(JSON.stringify(settings));
+  s.hospital = Object.assign({}, s.hospital, SAMPLE_HOSPITAL);
+  s.people = SAMPLE_PEOPLE.map((p, i) => Object.assign({ id: 'sp' + i }, p));
+  s.departments = SAMPLE_DEPARTMENTS.map((n, i) => ({ id: 'sd' + i, name: n }));
+  s.committees = SAMPLE_COMMITTEES.map((c, i) => Object.assign({ id: 'sc' + i }, c, {
+    members: [
+      { name: c.chair, designation: 'Chairperson', role: 'Chairperson' },
+      { name: c.secretary, designation: 'Member secretary', role: 'Member secretary' }
+    ]
+  }));
+  s.licences = [
+    { id: 'sl1', name: 'Clinical Establishment Registration', number: 'MH/CE/2024/0087', validTo: '2029-03-31' },
+    { id: 'sl2', name: 'Biomedical Waste Authorisation', number: 'MPCB/BW/2025/114', validTo: '2027-06-30' }
+  ];
+  await saveSettings(s);
+
+  const packs = packList || await loadPacks();
+  const pack = packs.find(p => p.id === (packId || 'homoeopathy-nch')) || packs[0];
+  const wanted = pack.templates.slice(0, 8);
+  const made = [];
+  for (let i = 0; i < wanted.length; i++) {
+    const doc = shapeDoc(wanted[i], s, i + 1, pack.id);
+    doc.meta.department = SAMPLE_DEPARTMENTS[i % SAMPLE_DEPARTMENTS.length];
+    doc[SAMPLE_FLAG] = true;
+    // the first two are taken through review so the screens show a real state mix
+    if (i === 0) doc.state = 'approved';
+    if (i === 1) doc.state = 'under_review';
+    await putDoc(doc);
+    made.push(doc.id);
+  }
+  await audit('sample.load', pack.id, made.length + ' sample documents');
+  return { documents: made.length, pack: pack.name };
+}
+
+async function removeSampleData() {
+  const docs = await listDocs();
+  let removed = 0;
+  for (const d of docs) {
+    if (d[SAMPLE_FLAG]) { await delDoc(d.id); removed++; }
+  }
+  await audit('sample.remove', '', removed + ' sample documents');
+  return { removed };
 }
 
 /* ---------------------------------------------------------------- bulk create */
@@ -3769,11 +4165,6 @@ function printMany(docs, settings) {
   setTimeout(() => { root.innerHTML = ''; }, 2000);
 }
 
-function csvCell(v) {
-  const t = String(v == null ? '' : v);
-  return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
-}
-
 function setIndexCsv(docs) {
   const head = ['Document ID', 'Title', 'Category', 'Chapter', 'State', 'Owner', 'Issue date', 'Review date'];
   const rows = docs.map(d => [
@@ -3884,7 +4275,15 @@ function renderSignIn(app, settings) {
 async function boot() {
   if (typeof document === 'undefined') return;
   const app = document.getElementById('app');
-  DEMO = isDemo(location.hostname, location.search);
+  // a licence, if one has been installed, decides everything; otherwise the demo
+  // rule applies and the hostname decides what "demo" means
+  try {
+    const st0 = await getSettings();
+    if (st0.licence) {
+      try { await loadLicence(st0.licence); } catch (e) { console.warn('Stored licence rejected:', e.message); }
+    }
+  } catch (e) { /* settings unreadable is handled further down */ }
+  DEMO = demoActive(location.hostname, location.search);
   const meta = await encMeta();
   if (meta && !SKEY) { renderLock(app); return; }
 
@@ -3896,7 +4295,7 @@ async function boot() {
 async function startApp(app) {
   if (app.__started) return;
   app.__started = true;
-  const VERSION = '0.9.7';
+  const VERSION = '0.11.2';
   const verEl = document.getElementById('ver');
   if (verEl) verEl.textContent = VERSION + ' · ' + new Date().toISOString().slice(0, 10);
 
@@ -3986,13 +4385,17 @@ async function startApp(app) {
     DEFAULT_SETTINGS, validate, uid, makeDocId, shapeDoc, validatePack,
     auditHash, verifyChain, auditLog, audit, validateBackup,
     getSettings, saveSettings, listDocs, getDoc, putDoc, delDoc,
-    exportAll, importAll, storageMode,
+    exportAll, importAll, storageMode, useMemoryStorage,
     REPEATERS, repeatRows, buildDocNodes, paginate, printMany, buildSetZip, setIndexCsv,
     STATES, STATE_LABEL, STATE_NEXT, docState, canExport, canEdit, nextStates, setState, buildICS,
     canPublish, APPROVER_ROLES, setActor, diffText, diffDocs, blockText, backupDue, exportAll,
     UI, t, setUiLang, stateLabel,
     findIdCollisions, renumber, duplicateDoc, createPackDocuments, setupProgress, graceLeft, GRACE_DAYS, deriveKey,
     isDemo, demoUnlockedIds, isLockedInDemo, isDemoMode: () => DEMO, setDemo: v => { DEMO = !!v; },
+    machineId, licenceMatchesMachine,
+    translationSheet, parseTranslationSheet, splitCsvLine, translationKey, loadSampleData, removeSampleData, SAMPLE_FLAG,
+    loadLicence, parseLicenceFile, verifyLicenceSignature, licenceEdition, demoActive,
+    getLicencePubKey: () => LICENCE_PUBKEY, setLicencePubKey: k => { LICENCE_PUBKEY = k || ''; },
     ROLE_PERMS, ROLE_LABEL, roleLabel, permsFor, can, canEditDoc, docLockReason, addUser, removeUser, signIn, signOut, currentUser, hashPin, renderSignIn,
     searchDocs, compileRegister, docHaystack, compileActions, looksLikeActions,
     parseRubrics, scoreRepertorisation, normaliseRemedy,

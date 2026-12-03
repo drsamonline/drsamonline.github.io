@@ -1092,7 +1092,10 @@
     }
    ]
   }
- ]
+ ],
+ "publisher": "National Accreditation Board for Hospitals & Healthcare Providers",
+ "document": "NABH AYUSH Entry Level Certification Standards, 1st Edition",
+ "checked": "November 2026"
 };
   if (typeof module !== "undefined" && module.exports) module.exports = PACK;
   if (root) { root.ABHILEKH_PACKS = (root.ABHILEKH_PACKS || []).concat([PACK]); }

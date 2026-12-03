@@ -2611,7 +2611,10 @@
     }
    ]
   }
- ]
+ ],
+ "publisher": "National Accreditation Board for Hospitals & Healthcare Providers",
+ "document": "NABH Standards for Small Healthcare Organisations, 3rd Edition",
+ "checked": "November 2026"
 };
   if (typeof module !== "undefined" && module.exports) module.exports = PACK;
   if (root) root.ABHILEKH_PACKS = (root.ABHILEKH_PACKS || []).concat([PACK]);
