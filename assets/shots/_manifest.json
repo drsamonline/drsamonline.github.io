@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-03T19:56:25Z",
+ "generated_at": "2026-12-04T13:29:27Z",
  "shots": {
   "APEX": {
    "bytes": 13694,
@@ -82,16 +82,16 @@
   },
   "HMS": {
    "bytes": 21934,
-   "captured": "2026-12-03T10:51:32Z",
+   "captured": "2026-12-04T13:29:13Z",
    "source": "https://drsamonline.github.io/HMS/",
-   "source_pushed": "2026-12-03T09:57:00Z",
+   "source_pushed": "2026-12-04T06:49:15Z",
    "status": "ok"
   },
   "Hellgate": {
-   "bytes": 8230,
-   "captured": "2026-12-03T10:51:29Z",
+   "bytes": 8292,
+   "captured": "2026-12-04T13:29:11Z",
    "source": "https://drsamonline.github.io/Hellgate/",
-   "source_pushed": "2026-12-03T10:00:57Z",
+   "source_pushed": "2026-12-04T01:01:42Z",
    "status": "ok"
   },
   "INDIA": {
@@ -151,10 +151,10 @@
    "status": "ok"
   },
   "Nived": {
-   "bytes": 16172,
-   "captured": "2026-12-03T19:56:22Z",
+   "bytes": 16390,
+   "captured": "2026-12-04T13:29:20Z",
    "source": "https://drsamonline.github.io/Nived/",
-   "source_pushed": "2026-12-03T11:47:40Z",
+   "source_pushed": "2026-12-04T05:25:55Z",
    "status": "ok"
   },
   "Repertorium-Publicum": {
@@ -163,6 +163,14 @@
    "source": "https://drsamonline.github.io/Repertorium-Publicum/",
    "source_pushed": "2026-12-03T09:23:23Z",
    "status": "ok"
+  },
+  "Samhati": {
+   "bytes": 3662,
+   "captured": null,
+   "reason": "Error",
+   "source": "",
+   "source_pushed": "2026-12-04T09:44:39Z",
+   "status": "placeholder"
   },
   "Scrap-and-Gun": {
    "bytes": 9744,
@@ -193,10 +201,10 @@
    "status": "ok"
   },
   "TTB": {
-   "bytes": 20200,
-   "captured": "2026-12-03T09:42:06Z",
+   "bytes": 20250,
+   "captured": "2026-12-04T13:29:22Z",
    "source": "https://drsamonline.github.io/TTB/",
-   "source_pushed": "2026-12-03T09:24:30Z",
+   "source_pushed": "2026-12-04T06:41:49Z",
    "status": "ok"
   },
   "TaskMeet": {
@@ -228,10 +236,10 @@
    "status": "ok"
   },
   "Veldra": {
-   "bytes": 18082,
-   "captured": "2026-12-03T19:56:25Z",
+   "bytes": 17082,
+   "captured": "2026-12-04T13:29:25Z",
    "source": "https://drsamonline.github.io/Veldra/",
-   "source_pushed": "2026-12-03T19:12:38Z",
+   "source_pushed": "2026-12-04T09:23:45Z",
    "status": "ok"
   },
   "a2z": {
@@ -669,10 +677,10 @@
    "status": "ok"
   },
   "audit": {
-   "bytes": 9176,
-   "captured": "2026-12-03T09:37:31Z",
+   "bytes": 9124,
+   "captured": "2026-12-04T13:29:08Z",
    "source": "https://drsamonline.github.io/audit/",
-   "source_pushed": "2026-12-03T09:19:18Z",
+   "source_pushed": "2026-12-04T04:50:48Z",
    "status": "ok"
   },
   "backup": {
@@ -958,9 +966,9 @@
   },
   "lexora": {
    "bytes": 12242,
-   "captured": "2026-12-03T09:39:34Z",
+   "captured": "2026-12-04T13:29:15Z",
    "source": "https://drsamonline.github.io/lexora/",
-   "source_pushed": "2026-12-03T09:21:48Z",
+   "source_pushed": "2026-12-04T13:07:08Z",
    "status": "ok"
   },
   "lm-kit": {
@@ -1357,9 +1365,9 @@
   },
   "widgets-kit": {
    "bytes": 5240,
-   "captured": "2026-12-03T09:42:35Z",
+   "captured": "2026-12-04T13:29:27Z",
    "source": "https://drsamonline.github.io/widgets-kit/",
-   "source_pushed": "2026-12-03T09:24:55Z",
+   "source_pushed": "2026-12-04T13:13:30Z",
    "status": "ok"
   },
   "ziptastic": {
