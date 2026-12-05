@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-04T13:29:27Z",
+ "generated_at": "2026-12-05T01:18:21Z",
  "shots": {
   "APEX": {
    "bytes": 13694,
@@ -124,16 +124,16 @@
   },
   "Matneo": {
    "bytes": 15146,
-   "captured": "2026-12-03T10:53:39Z",
+   "captured": "2026-12-05T01:18:06Z",
    "source": "https://drsamonline.github.io/Matneo/",
-   "source_pushed": "2026-12-03T10:52:55Z",
+   "source_pushed": "2026-12-04T18:41:25Z",
    "status": "ok"
   },
   "MyChrome": {
    "bytes": 14172,
-   "captured": "2026-12-03T09:40:07Z",
+   "captured": "2026-12-05T01:18:08Z",
    "source": "https://drsamonline.github.io/MyChrome/",
-   "source_pushed": "2026-12-03T09:22:39Z",
+   "source_pushed": "2026-12-04T13:57:04Z",
    "status": "ok"
   },
   "NEO": {
@@ -151,10 +151,10 @@
    "status": "ok"
   },
   "Nived": {
-   "bytes": 16390,
-   "captured": "2026-12-04T13:29:20Z",
+   "bytes": 16288,
+   "captured": "2026-12-05T01:18:13Z",
    "source": "https://drsamonline.github.io/Nived/",
-   "source_pushed": "2026-12-04T05:25:55Z",
+   "source_pushed": "2026-12-04T22:05:49Z",
    "status": "ok"
   },
   "Repertorium-Publicum": {
@@ -169,7 +169,7 @@
    "captured": null,
    "reason": "Error",
    "source": "",
-   "source_pushed": "2026-12-04T09:44:39Z",
+   "source_pushed": "2026-12-04T17:40:17Z",
    "status": "placeholder"
   },
   "Scrap-and-Gun": {
@@ -180,10 +180,10 @@
    "status": "ok"
   },
   "SmartNotes": {
-   "bytes": 15332,
-   "captured": "2026-12-03T09:41:32Z",
+   "bytes": 15302,
+   "captured": "2026-12-05T01:18:16Z",
    "source": "https://drsamonline.github.io/SmartNotes/",
-   "source_pushed": "2026-12-03T09:23:59Z",
+   "source_pushed": "2026-12-05T00:58:23Z",
    "status": "ok"
   },
   "Sorta": {
@@ -237,9 +237,9 @@
   },
   "Veldra": {
    "bytes": 17082,
-   "captured": "2026-12-04T13:29:25Z",
+   "captured": "2026-12-05T01:18:18Z",
    "source": "https://drsamonline.github.io/Veldra/",
-   "source_pushed": "2026-12-04T09:23:45Z",
+   "source_pushed": "2026-12-04T17:46:30Z",
    "status": "ok"
   },
   "a2z": {
@@ -432,10 +432,10 @@
    "status": "ok"
   },
   "app-lantern": {
-   "bytes": 10056,
-   "captured": "2026-12-03T09:36:05Z",
+   "bytes": 10048,
+   "captured": "2026-12-05T01:18:03Z",
    "source": "https://drsamonline.github.io/app-lantern/",
-   "source_pushed": "2026-12-03T09:17:26Z",
+   "source_pushed": "2026-12-05T00:58:10Z",
    "status": "ok"
   },
   "app-ledger": {
@@ -1049,10 +1049,10 @@
    "status": "ok"
   },
   "neon-engine": {
-   "bytes": 11082,
-   "captured": "2026-12-03T09:40:12Z",
+   "bytes": 11060,
+   "captured": "2026-12-05T01:18:11Z",
    "source": "https://drsamonline.github.io/neon-engine/",
-   "source_pushed": "2026-12-03T09:22:38Z",
+   "source_pushed": "2026-12-04T18:35:50Z",
    "status": "ok"
   },
   "neon-games": {
@@ -1323,9 +1323,9 @@
   },
   "web-kit": {
    "bytes": 5522,
-   "captured": "2026-12-03T09:42:21Z",
+   "captured": "2026-12-05T01:18:21Z",
    "source": "https://drsamonline.github.io/web-kit/",
-   "source_pushed": "2026-12-03T09:24:51Z",
+   "source_pushed": "2026-12-04T18:46:41Z",
    "status": "ok"
   },
   "weft8-classroom": {
