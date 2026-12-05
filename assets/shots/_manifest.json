@@ -1,11 +1,11 @@
 {
- "generated_at": "2026-12-05T01:18:21Z",
+ "generated_at": "2026-12-05T15:54:43Z",
  "shots": {
   "APEX": {
    "bytes": 13694,
-   "captured": "2026-12-03T19:56:11Z",
+   "captured": "2026-12-05T15:54:11Z",
    "source": "https://drsamonline.github.io/APEX/",
-   "source_pushed": "2026-12-03T12:14:16Z",
+   "source_pushed": "2026-12-05T12:45:36Z",
    "status": "ok"
   },
   "Aethelgard-Engine": {
@@ -151,10 +151,10 @@
    "status": "ok"
   },
   "Nived": {
-   "bytes": 16288,
-   "captured": "2026-12-05T01:18:13Z",
+   "bytes": 16486,
+   "captured": "2026-12-05T15:54:30Z",
    "source": "https://drsamonline.github.io/Nived/",
-   "source_pushed": "2026-12-04T22:05:49Z",
+   "source_pushed": "2026-12-05T12:47:00Z",
    "status": "ok"
   },
   "Repertorium-Publicum": {
@@ -169,7 +169,7 @@
    "captured": null,
    "reason": "Error",
    "source": "",
-   "source_pushed": "2026-12-04T17:40:17Z",
+   "source_pushed": "2026-12-05T12:19:00Z",
    "status": "placeholder"
   },
   "Scrap-and-Gun": {
@@ -237,9 +237,9 @@
   },
   "Veldra": {
    "bytes": 17082,
-   "captured": "2026-12-05T01:18:18Z",
+   "captured": "2026-12-05T15:54:43Z",
    "source": "https://drsamonline.github.io/Veldra/",
-   "source_pushed": "2026-12-04T17:46:30Z",
+   "source_pushed": "2026-12-05T13:41:57Z",
    "status": "ok"
   },
   "a2z": {
@@ -677,10 +677,10 @@
    "status": "ok"
   },
   "audit": {
-   "bytes": 9124,
-   "captured": "2026-12-04T13:29:08Z",
+   "bytes": 9178,
+   "captured": "2026-12-05T15:54:13Z",
    "source": "https://drsamonline.github.io/audit/",
-   "source_pushed": "2026-12-04T04:50:48Z",
+   "source_pushed": "2026-12-05T12:40:18Z",
    "status": "ok"
   },
   "backup": {
@@ -763,16 +763,16 @@
   },
   "compress-kit": {
    "bytes": 8518,
-   "captured": "2026-12-02T15:18:50Z",
+   "captured": "2026-12-05T15:54:15Z",
    "source": "https://drsamonline.github.io/compress-kit/",
    "source_pushed": "2026-11-11T19:53:38Z",
    "status": "ok"
   },
   "conqueror-os": {
    "bytes": 9316,
-   "captured": "2026-12-03T09:38:06Z",
+   "captured": "2026-12-05T15:54:18Z",
    "source": "https://drsamonline.github.io/conqueror-os/",
-   "source_pushed": "2026-12-03T09:20:14Z",
+   "source_pushed": "2026-12-05T12:40:52Z",
    "status": "ok"
   },
   "control-panel": {
@@ -825,10 +825,10 @@
    "status": "ok"
   },
   "eldervale": {
-   "bytes": 13990,
-   "captured": "2026-12-03T19:56:17Z",
+   "bytes": 13904,
+   "captured": "2026-12-05T15:54:20Z",
    "source": "https://drsamonline.github.io/eldervale/",
-   "source_pushed": "2026-12-03T15:09:21Z",
+   "source_pushed": "2026-12-05T13:56:24Z",
    "status": "ok"
   },
   "eon-commando": {
@@ -881,10 +881,10 @@
    "status": "ok"
   },
   "gentle-pediatrics-companion": {
-   "bytes": 17638,
-   "captured": "2026-12-03T09:38:46Z",
+   "bytes": 17634,
+   "captured": "2026-12-05T15:54:23Z",
    "source": "https://drsamonline.github.io/gentle-pediatrics-companion/",
-   "source_pushed": "2026-12-03T09:21:22Z",
+   "source_pushed": "2026-12-05T05:52:03Z",
    "status": "ok"
   },
   "heavenzip": {
@@ -909,10 +909,10 @@
    "status": "ok"
   },
   "homoeopathic-materia-medica-repertory-json": {
-   "bytes": 14120,
-   "captured": "2026-12-03T09:39:05Z",
+   "bytes": 14108,
+   "captured": "2026-12-05T15:54:25Z",
    "source": "https://drsamonline.github.io/homoeopathic-materia-medica-repertory-json/",
-   "source_pushed": "2026-12-03T09:21:22Z",
+   "source_pushed": "2026-12-05T13:41:45Z",
    "status": "ok"
   },
   "idle-city-ages-of-growth": {
@@ -1029,7 +1029,7 @@
   },
   "motion-kit": {
    "bytes": 9298,
-   "captured": "2026-12-02T15:19:24Z",
+   "captured": "2026-12-05T15:54:28Z",
    "source": "https://drsamonline.github.io/motion-kit/",
    "source_pushed": "2026-11-12T01:16:35Z",
    "status": "ok"
@@ -1106,7 +1106,7 @@
   },
   "optical-kit": {
    "bytes": 6942,
-   "captured": "2026-12-02T15:19:39Z",
+   "captured": "2026-12-05T15:54:33Z",
    "source": "https://drsamonline.github.io/optical-kit/",
    "source_pushed": "2026-11-11T19:24:17Z",
    "status": "ok"
@@ -1176,9 +1176,9 @@
   },
   "retro-strike": {
    "bytes": 18206,
-   "captured": "2026-12-03T10:51:50Z",
+   "captured": "2026-12-05T15:54:36Z",
    "source": "https://drsamonline.github.io/retro-strike/",
-   "source_pushed": "2026-12-03T10:04:24Z",
+   "source_pushed": "2026-12-05T06:38:29Z",
    "status": "ok"
   },
   "saga-vn-engine": {
@@ -1239,9 +1239,9 @@
   },
   "smlz": {
    "bytes": 12672,
-   "captured": "2026-12-03T09:41:34Z",
+   "captured": "2026-12-05T15:54:38Z",
    "source": "https://drsamonline.github.io/smlz/",
-   "source_pushed": "2026-12-03T09:24:00Z",
+   "source_pushed": "2026-12-05T09:52:35Z",
    "status": "ok"
   },
   "sorex": {
@@ -1298,6 +1298,13 @@
    "captured": "2026-12-03T09:42:01Z",
    "source": "https://drsamonline.github.io/tokens-kit/",
    "source_pushed": "2026-12-03T09:24:14Z",
+   "status": "ok"
+  },
+  "trestle": {
+   "bytes": 15670,
+   "captured": "2026-12-05T15:54:41Z",
+   "source": "https://drsamonline.github.io/trestle/",
+   "source_pushed": "2026-12-05T13:41:56Z",
    "status": "ok"
   },
   "ui-kit": {
