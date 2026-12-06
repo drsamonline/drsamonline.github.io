@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-06T00:30:54Z",
+ "generated_at": "2026-12-06T08:04:35Z",
  "shots": {
   "APEX": {
    "bytes": 13694,
@@ -37,10 +37,10 @@
    "status": "ok"
   },
   "CLDR": {
-   "bytes": 15542,
-   "captured": "2026-12-03T19:56:14Z",
+   "bytes": 15500,
+   "captured": "2026-12-06T08:04:19Z",
    "source": "https://drsamonline.github.io/CLDR/",
-   "source_pushed": "2026-12-03T12:57:57Z",
+   "source_pushed": "2026-12-06T06:53:34Z",
    "status": "ok"
   },
   "Cobble": {
@@ -151,10 +151,10 @@
    "status": "ok"
   },
   "Nived": {
-   "bytes": 16474,
-   "captured": "2026-12-06T00:30:47Z",
+   "bytes": 16450,
+   "captured": "2026-12-06T08:04:27Z",
    "source": "https://drsamonline.github.io/Nived/",
-   "source_pushed": "2026-12-05T21:02:19Z",
+   "source_pushed": "2026-12-06T02:29:47Z",
    "status": "ok"
   },
   "Repertorium-Publicum": {
@@ -223,9 +223,9 @@
   },
   "ULTIMATE-WINDOWS-OPTIMIZER": {
    "bytes": 21240,
-   "captured": "2026-12-03T09:42:12Z",
+   "captured": "2026-12-06T08:04:29Z",
    "source": "https://drsamonline.github.io/ULTIMATE-WINDOWS-OPTIMIZER/",
-   "source_pushed": "2026-12-03T09:24:34Z",
+   "source_pushed": "2026-12-06T00:41:01Z",
    "status": "ok"
   },
   "UniRep": {
@@ -237,9 +237,9 @@
   },
   "Veldra": {
    "bytes": 17082,
-   "captured": "2026-12-06T00:30:54Z",
+   "captured": "2026-12-06T08:04:32Z",
    "source": "https://drsamonline.github.io/Veldra/",
-   "source_pushed": "2026-12-05T19:39:55Z",
+   "source_pushed": "2026-12-06T03:50:11Z",
    "status": "ok"
   },
   "a2z": {
@@ -432,10 +432,10 @@
    "status": "ok"
   },
   "app-lantern": {
-   "bytes": 10048,
-   "captured": "2026-12-05T01:18:03Z",
+   "bytes": 10096,
+   "captured": "2026-12-06T08:04:14Z",
    "source": "https://drsamonline.github.io/app-lantern/",
-   "source_pushed": "2026-12-05T00:58:10Z",
+   "source_pushed": "2026-12-06T00:42:36Z",
    "status": "ok"
   },
   "app-ledger": {
@@ -678,9 +678,9 @@
   },
   "audit": {
    "bytes": 9178,
-   "captured": "2026-12-05T15:54:13Z",
+   "captured": "2026-12-06T08:04:16Z",
    "source": "https://drsamonline.github.io/audit/",
-   "source_pushed": "2026-12-05T12:40:18Z",
+   "source_pushed": "2026-12-06T04:55:34Z",
    "status": "ok"
   },
   "backup": {
@@ -825,10 +825,10 @@
    "status": "ok"
   },
   "eldervale": {
-   "bytes": 13888,
-   "captured": "2026-12-06T00:30:44Z",
+   "bytes": 13928,
+   "captured": "2026-12-06T08:04:22Z",
    "source": "https://drsamonline.github.io/eldervale/",
-   "source_pushed": "2026-12-05T19:38:17Z",
+   "source_pushed": "2026-12-06T04:30:03Z",
    "status": "ok"
   },
   "eon-commando": {
@@ -889,9 +889,9 @@
   },
   "heavenzip": {
    "bytes": 12426,
-   "captured": "2026-12-03T09:38:50Z",
+   "captured": "2026-12-06T08:04:24Z",
    "source": "https://drsamonline.github.io/heavenzip/",
-   "source_pushed": "2026-12-03T09:21:21Z",
+   "source_pushed": "2026-12-06T06:54:58Z",
    "status": "ok"
   },
   "helioprism": {
@@ -1372,9 +1372,9 @@
   },
   "widgets-kit": {
    "bytes": 5240,
-   "captured": "2026-12-04T13:29:27Z",
+   "captured": "2026-12-06T08:04:35Z",
    "source": "https://drsamonline.github.io/widgets-kit/",
-   "source_pushed": "2026-12-04T13:13:30Z",
+   "source_pushed": "2026-12-06T06:54:46Z",
    "status": "ok"
   },
   "ziptastic": {
