@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-08T19:01:16Z",
+ "generated_at": "2026-12-09T11:56:38Z",
  "shots": {
   "APEX": {
    "bytes": 13694,
@@ -37,8 +37,8 @@
    "status": "ok"
   },
   "CLDR": {
-   "bytes": 15500,
-   "captured": "2026-12-06T08:04:19Z",
+   "bytes": 15534,
+   "captured": "2026-12-09T11:56:09Z",
    "source": "https://drsamonline.github.io/CLDR/",
    "source_pushed": "2026-12-06T06:53:34Z",
    "status": "ok"
@@ -89,9 +89,9 @@
   },
   "HMS": {
    "bytes": 21934,
-   "captured": "2026-12-08T19:00:41Z",
+   "captured": "2026-12-09T11:56:16Z",
    "source": "https://drsamonline.github.io/HMS/",
-   "source_pushed": "2026-12-08T12:43:10Z",
+   "source_pushed": "2026-12-09T00:52:56Z",
    "status": "ok"
   },
   "Hellgate": {
@@ -124,9 +124,9 @@
   },
   "MATERIA-MEDICA-BUILDER": {
    "bytes": 17826,
-   "captured": "2026-12-06T20:56:35Z",
+   "captured": "2026-12-09T11:56:22Z",
    "source": "https://drsamonline.github.io/MATERIA-MEDICA-BUILDER/",
-   "source_pushed": "2026-12-03T09:22:15Z",
+   "source_pushed": "2026-12-08T20:06:31Z",
    "status": "ok"
   },
   "Matneo": {
@@ -158,10 +158,10 @@
    "status": "ok"
   },
   "Nived": {
-   "bytes": 16822,
-   "captured": "2026-12-08T19:00:59Z",
+   "bytes": 16694,
+   "captured": "2026-12-09T11:56:30Z",
    "source": "https://drsamonline.github.io/Nived/",
-   "source_pushed": "2026-12-08T08:22:59Z",
+   "source_pushed": "2026-12-09T05:13:44Z",
    "status": "ok"
   },
   "Repertorium-Publicum": {
@@ -209,9 +209,9 @@
   },
   "TTB": {
    "bytes": 20276,
-   "captured": "2026-12-07T08:52:31Z",
+   "captured": "2026-12-09T11:56:33Z",
    "source": "https://drsamonline.github.io/TTB/",
-   "source_pushed": "2026-12-07T06:41:50Z",
+   "source_pushed": "2026-12-09T00:35:26Z",
    "status": "ok"
   },
   "TaskMeet": {
@@ -440,7 +440,7 @@
   },
   "app-lantern": {
    "bytes": 10096,
-   "captured": "2026-12-06T08:04:14Z",
+   "captured": "2026-12-09T11:55:59Z",
    "source": "https://drsamonline.github.io/app-lantern/",
    "source_pushed": "2026-12-06T00:42:36Z",
    "status": "ok"
@@ -531,9 +531,9 @@
   },
   "app-organon-reader": {
    "bytes": 8350,
-   "captured": "2026-12-08T02:31:40Z",
+   "captured": "2026-12-09T11:56:01Z",
    "source": "https://drsamonline.github.io/app-organon-reader/",
-   "source_pushed": "2026-12-07T10:57:11Z",
+   "source_pushed": "2026-12-09T02:02:11Z",
    "status": "ok"
   },
   "app-palimpsest": {
@@ -685,9 +685,9 @@
   },
   "audit": {
    "bytes": 9234,
-   "captured": "2026-12-08T19:00:17Z",
+   "captured": "2026-12-09T11:56:03Z",
    "source": "https://drsamonline.github.io/audit/",
-   "source_pushed": "2026-12-08T18:35:22Z",
+   "source_pushed": "2026-12-09T03:39:05Z",
    "status": "ok"
   },
   "backup": {
@@ -735,9 +735,9 @@
   },
   "canteen-lan": {
    "bytes": 13950,
-   "captured": "2026-12-06T20:55:02Z",
+   "captured": "2026-12-09T11:56:06Z",
    "source": "https://drsamonline.github.io/canteen-lan/",
-   "source_pushed": "2026-12-03T09:19:50Z",
+   "source_pushed": "2026-12-08T20:24:10Z",
    "status": "ok"
   },
   "case-kit": {
@@ -784,9 +784,9 @@
   },
   "control-panel": {
    "bytes": 21438,
-   "captured": "2026-12-06T20:55:15Z",
+   "captured": "2026-12-09T11:56:11Z",
    "source": "https://drsamonline.github.io/control-panel/",
-   "source_pushed": "2026-12-03T09:20:17Z",
+   "source_pushed": "2026-12-08T20:53:27Z",
    "status": "ok"
   },
   "corefit-md": {
@@ -896,7 +896,7 @@
   },
   "heavenzip": {
    "bytes": 12426,
-   "captured": "2026-12-06T08:04:24Z",
+   "captured": "2026-12-09T11:56:14Z",
    "source": "https://drsamonline.github.io/heavenzip/",
    "source_pushed": "2026-12-06T06:54:58Z",
    "status": "ok"
@@ -973,9 +973,9 @@
   },
   "lexora": {
    "bytes": 12242,
-   "captured": "2026-12-08T02:32:19Z",
+   "captured": "2026-12-09T11:56:19Z",
    "source": "https://drsamonline.github.io/lexora/",
-   "source_pushed": "2026-12-07T13:00:02Z",
+   "source_pushed": "2026-12-09T06:41:10Z",
    "status": "ok"
   },
   "lm-kit": {
@@ -1021,17 +1021,17 @@
    "status": "ok"
   },
   "mnemosyne-companion": {
-   "bytes": 14280,
-   "captured": "2026-12-08T02:32:27Z",
+   "bytes": 14272,
+   "captured": "2026-12-09T11:56:24Z",
    "source": "https://drsamonline.github.io/mnemosyne-companion/",
-   "source_pushed": "2026-12-07T10:57:20Z",
+   "source_pushed": "2026-12-09T02:05:00Z",
    "status": "ok"
   },
   "mood-mixer": {
    "bytes": 12152,
-   "captured": "2026-12-08T02:32:29Z",
+   "captured": "2026-12-09T11:56:27Z",
    "source": "https://drsamonline.github.io/mood-mixer/",
-   "source_pushed": "2026-12-07T10:57:28Z",
+   "source_pushed": "2026-12-09T02:05:25Z",
    "status": "ok"
   },
   "motion-kit": {
@@ -1322,10 +1322,10 @@
    "status": "ok"
   },
   "unstoppable-mind-companion": {
-   "bytes": 13226,
-   "captured": "2026-12-08T02:32:55Z",
+   "bytes": 13204,
+   "captured": "2026-12-09T11:56:35Z",
    "source": "https://drsamonline.github.io/unstoppable-mind-companion/",
-   "source_pushed": "2026-12-07T10:57:42Z",
+   "source_pushed": "2026-12-09T02:02:21Z",
    "status": "ok"
   },
   "volumen": {
@@ -1379,7 +1379,7 @@
   },
   "widgets-kit": {
    "bytes": 5240,
-   "captured": "2026-12-06T08:04:35Z",
+   "captured": "2026-12-09T11:56:38Z",
    "source": "https://drsamonline.github.io/widgets-kit/",
    "source_pushed": "2026-12-06T06:54:46Z",
    "status": "ok"
