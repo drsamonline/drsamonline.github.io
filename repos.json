@@ -1,18 +1,18 @@
 {
- "generated_at": "2026-12-10T23:25:49Z",
+ "generated_at": "2026-12-11T15:41:24Z",
  "owner": "drsamonline",
- "count": 159,
+ "count": 161,
  "kits": 31,
  "counts": {
-  "total": 201,
-  "public": 201,
+  "total": 203,
+  "public": 203,
   "private": 0,
-  "source": 197,
+  "source": 199,
   "fork": 4,
   "empty": 0,
   "archived": 4,
   "excluded": 11,
-  "counted": 190
+  "counted": 192
  },
  "repos": [
   {
@@ -182,7 +182,7 @@
    "tag": "",
    "lang": "TypeScript",
    "stars": 1,
-   "pushed": "2026-12-08T15:52:10Z",
+   "pushed": "2026-12-11T09:09:36Z",
    "archived": false,
    "topics": [
     "ai",
@@ -209,7 +209,7 @@
    "tag": "403 tools · one file",
    "lang": "Python",
    "stars": 1,
-   "pushed": "2026-12-10T20:06:41Z",
+   "pushed": "2026-12-11T10:41:52Z",
    "archived": false,
    "topics": [
     "cli-tool",
@@ -562,7 +562,7 @@
    "tag": "",
    "lang": "JavaScript",
    "stars": 1,
-   "pushed": "2026-12-03T09:17:00Z",
+   "pushed": "2026-12-11T07:11:18Z",
    "archived": false,
    "topics": [],
    "hasPages": true,
@@ -1683,7 +1683,7 @@
    "tag": "",
    "lang": "Python",
    "stars": 1,
-   "pushed": "2026-12-10T18:58:49Z",
+   "pushed": "2026-12-11T10:41:55Z",
    "archived": false,
    "topics": [
     "changelog",
@@ -2036,6 +2036,29 @@
    "source": "https://github.com/drsamonline/code-kit",
    "releases": "https://github.com/drsamonline/code-kit/releases",
    "shot": "assets/shots/code-kit.webp"
+  },
+  {
+   "name": "collection1",
+   "key": "collection1",
+   "kit": false,
+   "desc": "A project by Dr. Sohil Momin.",
+   "cat": "other",
+   "catLabel": "Other / New",
+   "demo": false,
+   "feat": false,
+   "rel": false,
+   "kicker": "",
+   "tag": "",
+   "lang": "Rust",
+   "stars": 1,
+   "pushed": "2026-12-11T10:42:27Z",
+   "archived": false,
+   "topics": [],
+   "hasPages": false,
+   "landing": "",
+   "source": "https://github.com/drsamonline/collection1",
+   "releases": "https://github.com/drsamonline/collection1/releases",
+   "shot": "assets/shots/collection1.webp"
   },
   {
    "name": "compfactory",
@@ -2452,7 +2475,7 @@
    "tag": "",
    "lang": "Rust",
    "stars": 1,
-   "pushed": "2026-12-06T10:10:51Z",
+   "pushed": "2026-12-11T07:46:40Z",
    "archived": false,
    "topics": [
     "desktop",
@@ -2642,7 +2665,7 @@
    "tag": "",
    "lang": "Python",
    "stars": 1,
-   "pushed": "2026-12-08T18:58:11Z",
+   "pushed": "2026-12-11T10:41:29Z",
    "archived": false,
    "topics": [
     "patch",
@@ -2766,6 +2789,29 @@
    "shot": "assets/shots/Hellgate.webp"
   },
   {
+   "name": "HHMSPHARMA",
+   "key": "hhmspharma",
+   "kit": false,
+   "desc": "Combined Offline LAN Hospital Management + Pharmacy Management System",
+   "cat": "other",
+   "catLabel": "Other / New",
+   "demo": false,
+   "feat": false,
+   "rel": false,
+   "kicker": "",
+   "tag": "",
+   "lang": "Python",
+   "stars": 1,
+   "pushed": "2026-12-11T12:06:08Z",
+   "archived": false,
+   "topics": [],
+   "hasPages": true,
+   "landing": "https://drsamonline.github.io/HHMSPHARMA/",
+   "source": "https://github.com/drsamonline/HHMSPHARMA",
+   "releases": "https://github.com/drsamonline/HHMSPHARMA/releases",
+   "shot": "assets/shots/HHMSPHARMA.webp"
+  },
+  {
    "name": "HMS",
    "key": "hms",
    "kit": false,
@@ -2779,7 +2825,7 @@
    "tag": "",
    "lang": "Python",
    "stars": 1,
-   "pushed": "2026-12-10T06:53:06Z",
+   "pushed": "2026-12-11T10:47:33Z",
    "archived": false,
    "topics": [
     "clinical",
@@ -3069,7 +3115,7 @@
    "tag": "",
    "lang": "Python",
    "stars": 1,
-   "pushed": "2026-12-03T09:21:48Z",
+   "pushed": "2026-12-11T10:41:33Z",
    "archived": false,
    "topics": [
     "cli",
@@ -3159,7 +3205,7 @@
    "tag": "",
    "lang": "Python",
    "stars": 1,
-   "pushed": "2026-12-10T18:40:04Z",
+   "pushed": "2026-12-11T12:39:50Z",
    "archived": false,
    "topics": [
     "codec",
@@ -3627,7 +3673,7 @@
    "tag": "",
    "lang": "Rust",
    "stars": 3,
-   "pushed": "2026-12-03T19:37:10Z",
+   "pushed": "2026-12-11T09:20:27Z",
    "archived": false,
    "topics": [
     "compiler",
@@ -3837,7 +3883,7 @@
    "tag": "",
    "lang": "JavaScript",
    "stars": 1,
-   "pushed": "2026-12-10T08:26:43Z",
+   "pushed": "2026-12-11T01:47:10Z",
    "archived": false,
    "topics": [],
    "hasPages": true,
@@ -3977,7 +4023,7 @@
    "tag": "",
    "lang": "Python",
    "stars": 1,
-   "pushed": "2026-12-03T09:23:05Z",
+   "pushed": "2026-12-11T10:41:36Z",
    "archived": false,
    "topics": [
     "automation",
@@ -4318,7 +4364,7 @@
    "tag": "",
    "lang": "Python",
    "stars": 1,
-   "pushed": "2026-12-05T19:11:26Z",
+   "pushed": "2026-12-11T06:24:30Z",
    "archived": false,
    "topics": [
     "coding",
@@ -4732,7 +4778,7 @@
    "tag": "",
    "lang": "JavaScript",
    "stars": 1,
-   "pushed": "2026-12-03T09:23:59Z",
+   "pushed": "2026-12-11T07:11:23Z",
    "archived": false,
    "topics": [
     "decision-making",
@@ -5221,7 +5267,7 @@
    "tag": "",
    "lang": "JavaScript",
    "stars": 1,
-   "pushed": "2026-12-04T18:46:41Z",
+   "pushed": "2026-12-11T10:00:24Z",
    "archived": false,
    "topics": [
     "kit",
