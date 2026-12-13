@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-13T05:01:47Z",
+ "generated_at": "2026-12-13T22:10:45Z",
  "shots": {
   "APEX": {
    "bytes": 13694,
@@ -24,9 +24,9 @@
   },
   "All4ONE": {
    "bytes": 14348,
-   "captured": "2026-12-13T04:54:32Z",
+   "captured": "2026-12-13T22:09:39Z",
    "source": "https://drsamonline.github.io/All4ONE/",
-   "source_pushed": "2026-12-13T04:38:18Z",
+   "source_pushed": "2026-12-13T06:33:23Z",
    "status": "ok"
   },
   "BLINKTRANSFER": {
@@ -88,17 +88,17 @@
    "status": "ok"
   },
   "HHMSPHARMA": {
-   "bytes": 18862,
-   "captured": "2026-12-13T04:58:14Z",
+   "bytes": 21150,
+   "captured": "2026-12-13T22:09:58Z",
    "source": "https://drsamonline.github.io/HHMSPHARMA/",
-   "source_pushed": "2026-12-13T04:46:00Z",
+   "source_pushed": "2026-12-13T10:40:47Z",
    "status": "ok"
   },
   "HMS": {
    "bytes": 21956,
-   "captured": "2026-12-13T04:58:16Z",
+   "captured": "2026-12-13T22:10:01Z",
    "source": "https://drsamonline.github.io/HMS/",
-   "source_pushed": "2026-12-13T04:39:33Z",
+   "source_pushed": "2026-12-13T13:00:47Z",
    "status": "ok"
   },
   "Hellgate": {
@@ -117,9 +117,9 @@
   },
   "KILN": {
    "bytes": 13748,
-   "captured": "2026-12-13T04:58:29Z",
+   "captured": "2026-12-13T22:10:05Z",
    "source": "https://drsamonline.github.io/KILN/",
-   "source_pushed": "2026-12-13T04:39:46Z",
+   "source_pushed": "2026-12-13T19:14:44Z",
    "status": "ok"
   },
   "LARGE_GLOBE": {
@@ -165,10 +165,10 @@
    "status": "ok"
   },
   "Nived": {
-   "bytes": 16718,
-   "captured": "2026-12-13T04:59:41Z",
+   "bytes": 16726,
+   "captured": "2026-12-13T22:10:14Z",
    "source": "https://drsamonline.github.io/Nived/",
-   "source_pushed": "2026-12-13T04:39:57Z",
+   "source_pushed": "2026-12-13T14:00:06Z",
    "status": "ok"
   },
   "Print-kit": {
@@ -176,7 +176,7 @@
    "captured": null,
    "reason": "Error",
    "source": "",
-   "source_pushed": "2026-12-13T04:40:02Z",
+   "source_pushed": "2026-12-13T10:33:25Z",
    "status": "placeholder"
   },
   "Repertorium-Publicum": {
@@ -273,9 +273,9 @@
   },
   "abhilekh": {
    "bytes": 13338,
-   "captured": "2026-12-13T04:54:19Z",
+   "captured": "2026-12-13T22:09:37Z",
    "source": "https://drsamonline.github.io/abhilekh/",
-   "source_pushed": "2026-12-13T04:38:14Z",
+   "source_pushed": "2026-12-13T10:38:12Z",
    "status": "ok"
   },
   "accent-oracle": {
@@ -699,10 +699,10 @@
    "status": "ok"
   },
   "audit": {
-   "bytes": 7158,
-   "captured": "2026-12-13T04:56:43Z",
+   "bytes": 7142,
+   "captured": "2026-12-13T22:09:42Z",
    "source": "https://drsamonline.github.io/audit/",
-   "source_pushed": "2026-12-13T04:39:01Z",
+   "source_pushed": "2026-12-13T18:32:44Z",
    "status": "ok"
   },
   "backup": {
@@ -743,9 +743,9 @@
   },
   "book-kit": {
    "bytes": 6204,
-   "captured": "2026-12-13T04:56:58Z",
+   "captured": "2026-12-13T22:09:48Z",
    "source": "https://drsamonline.github.io/book-kit/",
-   "source_pushed": "2026-12-13T04:39:06Z",
+   "source_pushed": "2026-12-13T10:38:13Z",
    "status": "ok"
   },
   "canteen-lan": {
@@ -781,7 +781,7 @@
    "captured": null,
    "reason": "Error",
    "source": "",
-   "source_pushed": "2026-12-13T04:19:15Z",
+   "source_pushed": "2026-12-13T10:38:43Z",
    "status": "placeholder"
   },
   "compfactory": {
@@ -800,9 +800,9 @@
   },
   "conqueror-os": {
    "bytes": 9316,
-   "captured": "2026-12-13T04:57:18Z",
+   "captured": "2026-12-13T22:09:51Z",
    "source": "https://drsamonline.github.io/conqueror-os/",
-   "source_pushed": "2026-12-13T04:39:13Z",
+   "source_pushed": "2026-12-13T05:10:50Z",
    "status": "ok"
   },
   "control-panel": {
@@ -841,10 +841,10 @@
    "status": "ok"
   },
   "dailyforge": {
-   "bytes": 10078,
-   "captured": "2026-12-13T04:57:33Z",
+   "bytes": 10680,
+   "captured": "2026-12-13T22:09:53Z",
    "source": "https://drsamonline.github.io/dailyforge/",
-   "source_pushed": "2026-12-13T04:39:16Z",
+   "source_pushed": "2026-12-13T10:35:55Z",
    "status": "ok"
   },
   "dance-fight": {
@@ -869,10 +869,10 @@
    "status": "ok"
   },
   "eon-commando": {
-   "bytes": 11130,
-   "captured": "2026-12-13T04:57:43Z",
+   "bytes": 11158,
+   "captured": "2026-12-13T22:09:55Z",
    "source": "https://drsamonline.github.io/eon-commando/",
-   "source_pushed": "2026-12-13T04:39:21Z",
+   "source_pushed": "2026-12-13T05:11:22Z",
    "status": "ok"
   },
   "export-kit": {
@@ -953,10 +953,10 @@
    "status": "ok"
   },
   "idle-city-ages-of-growth": {
-   "bytes": 15814,
-   "captured": "2026-12-13T04:58:24Z",
+   "bytes": 15742,
+   "captured": "2026-12-13T22:10:03Z",
    "source": "https://drsamonline.github.io/idle-city-ages-of-growth/",
-   "source_pushed": "2026-12-13T04:39:34Z",
+   "source_pushed": "2026-12-13T05:14:15Z",
    "status": "ok"
   },
   "kent-repertory-explorer": {
@@ -1003,9 +1003,9 @@
   },
   "lexora": {
    "bytes": 12242,
-   "captured": "2026-12-13T04:58:46Z",
+   "captured": "2026-12-13T22:10:08Z",
    "source": "https://drsamonline.github.io/lexora/",
-   "source_pushed": "2026-12-13T04:39:42Z",
+   "source_pushed": "2026-12-13T18:38:33Z",
    "status": "ok"
   },
   "lm-kit": {
@@ -1051,10 +1051,10 @@
    "status": "ok"
   },
   "mnemosyne-companion": {
-   "bytes": 14300,
-   "captured": "2026-12-13T04:59:09Z",
+   "bytes": 14284,
+   "captured": "2026-12-13T22:10:11Z",
    "source": "https://drsamonline.github.io/mnemosyne-companion/",
-   "source_pushed": "2026-12-13T04:39:48Z",
+   "source_pushed": "2026-12-13T05:12:12Z",
    "status": "ok"
   },
   "mood-mixer": {
@@ -1178,9 +1178,9 @@
   },
   "read-live-transform-app": {
    "bytes": 21232,
-   "captured": "2026-12-13T04:59:58Z",
+   "captured": "2026-12-13T22:10:16Z",
    "source": "https://drsamonline.github.io/read-live-transform-app/",
-   "source_pushed": "2026-12-13T04:40:05Z",
+   "source_pushed": "2026-12-13T05:11:29Z",
    "status": "ok"
   },
   "remedy-finder": {
@@ -1192,9 +1192,9 @@
   },
   "remedy-relationship-explorer": {
    "bytes": 12634,
-   "captured": "2026-12-13T05:00:03Z",
+   "captured": "2026-12-13T22:10:29Z",
    "source": "https://drsamonline.github.io/remedy-relationship-explorer/",
-   "source_pushed": "2026-12-13T04:40:06Z",
+   "source_pushed": "2026-12-13T05:12:06Z",
    "status": "ok"
   },
   "repertory-kit": {
@@ -1213,9 +1213,9 @@
   },
   "retro-strike": {
    "bytes": 18206,
-   "captured": "2026-12-13T05:00:14Z",
+   "captured": "2026-12-13T22:10:32Z",
    "source": "https://drsamonline.github.io/retro-strike/",
-   "source_pushed": "2026-12-13T04:40:09Z",
+   "source_pushed": "2026-12-13T05:15:01Z",
    "status": "ok"
   },
   "saga-vn-engine": {
@@ -1227,9 +1227,9 @@
   },
   "savehorse": {
    "bytes": 11120,
-   "captured": "2026-12-13T05:00:20Z",
+   "captured": "2026-12-13T22:10:34Z",
    "source": "https://drsamonline.github.io/savehorse/",
-   "source_pushed": "2026-12-13T04:40:12Z",
+   "source_pushed": "2026-12-13T05:14:56Z",
    "status": "ok"
   },
   "seance": {
@@ -1262,9 +1262,9 @@
   },
   "smartbill-app": {
    "bytes": 18384,
-   "captured": "2026-12-13T05:00:32Z",
+   "captured": "2026-12-13T22:10:36Z",
    "source": "https://drsamonline.github.io/smartbill-app/",
-   "source_pushed": "2026-12-13T04:40:16Z",
+   "source_pushed": "2026-12-13T05:14:08Z",
    "status": "ok"
   },
   "smartnote-scheduler": {
@@ -1317,17 +1317,17 @@
    "status": "ok"
   },
   "the-symphony-companion": {
-   "bytes": 12260,
-   "captured": "2026-12-13T05:00:59Z",
+   "bytes": 12242,
+   "captured": "2026-12-13T22:10:43Z",
    "source": "https://drsamonline.github.io/the-symphony-companion/",
-   "source_pushed": "2026-12-13T04:40:24Z",
+   "source_pushed": "2026-12-13T05:12:03Z",
    "status": "ok"
   },
   "today-card": {
    "bytes": 5726,
-   "captured": "2026-12-13T05:01:04Z",
+   "captured": "2026-12-13T22:10:45Z",
    "source": "https://drsamonline.github.io/today-card/",
-   "source_pushed": "2026-12-13T04:40:26Z",
+   "source_pushed": "2026-12-13T05:14:22Z",
    "status": "ok"
   },
   "tokens-kit": {
