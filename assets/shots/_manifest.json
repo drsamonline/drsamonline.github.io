@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-17T13:42:23Z",
+ "generated_at": "2026-12-17T22:26:32Z",
  "shots": {
   "APEX": {
    "bytes": 13694,
@@ -96,9 +96,9 @@
   },
   "HMS": {
    "bytes": 21956,
-   "captured": "2026-12-17T06:30:13Z",
+   "captured": "2026-12-17T22:26:24Z",
    "source": "https://drsamonline.github.io/HMS/",
-   "source_pushed": "2026-12-17T01:02:35Z",
+   "source_pushed": "2026-12-17T18:41:40Z",
    "status": "ok"
   },
   "Hellgate": {
@@ -165,10 +165,10 @@
    "status": "ok"
   },
   "Nived": {
-   "bytes": 16740,
-   "captured": "2026-12-17T13:42:22Z",
+   "bytes": 16668,
+   "captured": "2026-12-17T22:26:27Z",
    "source": "https://drsamonline.github.io/Nived/",
-   "source_pushed": "2026-12-17T06:47:16Z",
+   "source_pushed": "2026-12-17T18:45:55Z",
    "status": "ok"
   },
   "Print-kit": {
@@ -259,9 +259,9 @@
   },
   "Veldra": {
    "bytes": 17082,
-   "captured": "2026-12-16T08:54:27Z",
+   "captured": "2026-12-17T22:26:30Z",
    "source": "https://drsamonline.github.io/Veldra/",
-   "source_pushed": "2026-12-13T04:40:32Z",
+   "source_pushed": "2026-12-17T18:24:40Z",
    "status": "ok"
   },
   "a2z": {
@@ -679,7 +679,7 @@
   },
   "art-kit": {
    "bytes": 10186,
-   "captured": "2026-12-14T14:50:09Z",
+   "captured": "2026-12-17T22:26:17Z",
    "source": "https://drsamonline.github.io/art-kit/",
    "source_pushed": "2026-12-14T06:44:50Z",
    "status": "ok"
@@ -693,7 +693,7 @@
   },
   "audio-kit": {
    "bytes": 10894,
-   "captured": "2026-12-14T14:50:11Z",
+   "captured": "2026-12-17T22:26:19Z",
    "source": "https://drsamonline.github.io/audio-kit/",
    "source_pushed": "2026-12-14T06:44:59Z",
    "status": "ok"
@@ -928,7 +928,7 @@
   },
   "game-kit": {
    "bytes": 8954,
-   "captured": "2026-12-14T14:50:16Z",
+   "captured": "2026-12-17T22:26:22Z",
    "source": "https://drsamonline.github.io/game-kit/",
    "source_pushed": "2026-12-14T06:48:36Z",
    "status": "ok"
@@ -1465,7 +1465,7 @@
   },
   "widgets-kit": {
    "bytes": 5240,
-   "captured": "2026-12-14T14:50:28Z",
+   "captured": "2026-12-17T22:26:32Z",
    "source": "https://drsamonline.github.io/widgets-kit/",
    "source_pushed": "2026-12-14T06:45:06Z",
    "status": "ok"
