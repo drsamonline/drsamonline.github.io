@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-18T13:16:09Z",
+ "generated_at": "2026-12-18T22:24:06Z",
  "shots": {
   "APEX": {
    "bytes": 13694,
@@ -43,6 +43,14 @@
    "source_pushed": "2026-12-16T05:26:38Z",
    "status": "ok"
   },
+  "ClinicDesk": {
+   "bytes": 3746,
+   "captured": null,
+   "reason": "Error",
+   "source": "",
+   "source_pushed": "2026-12-18T14:55:31Z",
+   "status": "placeholder"
+  },
   "Cobble": {
    "bytes": 14298,
    "captured": "2026-12-16T08:51:11Z",
@@ -56,6 +64,14 @@
    "source": "https://drsamonline.github.io/DayDoc/",
    "source_pushed": "2026-12-13T04:39:19Z",
    "status": "ok"
+  },
+  "DriveVault": {
+   "bytes": 3650,
+   "captured": null,
+   "reason": "Error",
+   "source": "",
+   "source_pushed": "2026-12-18T14:55:34Z",
+   "status": "placeholder"
   },
   "GAMEASSETS": {
    "bytes": 4148,
@@ -75,16 +91,16 @@
   },
   "GENTOOL": {
    "bytes": 13180,
-   "captured": "2026-12-15T14:22:53Z",
+   "captured": "2026-12-18T22:23:38Z",
    "source": "https://drsamonline.github.io/GENTOOL/",
    "source_pushed": "2026-12-15T12:48:17Z",
    "status": "ok"
   },
   "HCS": {
    "bytes": 9798,
-   "captured": "2026-12-16T08:51:41Z",
+   "captured": "2026-12-18T22:23:40Z",
    "source": "https://drsamonline.github.io/HCS/",
-   "source_pushed": "2026-12-13T04:39:28Z",
+   "source_pushed": "2026-12-18T18:07:03Z",
    "status": "ok"
   },
   "HHMSPHARMA": {
@@ -107,6 +123,22 @@
    "source": "https://drsamonline.github.io/Hellgate/",
    "source_pushed": "2026-12-13T04:53:29Z",
    "status": "ok"
+  },
+  "Homeopathy": {
+   "bytes": 3688,
+   "captured": null,
+   "reason": "Error",
+   "source": "",
+   "source_pushed": "2026-12-18T14:55:58Z",
+   "status": "placeholder"
+  },
+  "HybridKit": {
+   "bytes": 3234,
+   "captured": null,
+   "reason": "Error",
+   "source": "",
+   "source_pushed": "2026-12-18T14:55:49Z",
+   "status": "placeholder"
   },
   "INDIA": {
    "bytes": 19134,
@@ -165,11 +197,19 @@
    "status": "ok"
   },
   "Nived": {
-   "bytes": 17106,
-   "captured": "2026-12-18T13:16:04Z",
+   "bytes": 16750,
+   "captured": "2026-12-18T22:23:57Z",
    "source": "https://drsamonline.github.io/Nived/",
-   "source_pushed": "2026-12-18T07:30:40Z",
+   "source_pushed": "2026-12-18T19:11:41Z",
    "status": "ok"
+  },
+  "OMI": {
+   "bytes": 3076,
+   "captured": null,
+   "reason": "Error",
+   "source": "",
+   "source_pushed": "2026-12-18T14:55:43Z",
+   "status": "placeholder"
   },
   "Print-kit": {
    "bytes": 3230,
@@ -264,11 +304,35 @@
    "source_pushed": "2026-12-17T18:24:40Z",
    "status": "ok"
   },
+  "WinForge": {
+   "bytes": 3986,
+   "captured": null,
+   "reason": "Error",
+   "source": "",
+   "source_pushed": "2026-12-18T14:55:40Z",
+   "status": "placeholder"
+  },
+  "WinGetPro": {
+   "bytes": 4162,
+   "captured": null,
+   "reason": "Error",
+   "source": "",
+   "source_pushed": "2026-12-18T14:55:42Z",
+   "status": "placeholder"
+  },
+  "WinPERust": {
+   "bytes": 4256,
+   "captured": null,
+   "reason": "Error",
+   "source": "",
+   "source_pushed": "2026-12-18T14:55:52Z",
+   "status": "placeholder"
+  },
   "a2z": {
    "bytes": 19438,
-   "captured": "2026-12-16T08:48:38Z",
+   "captured": "2026-12-18T22:23:11Z",
    "source": "https://drsamonline.github.io/a2z/",
-   "source_pushed": "2026-12-13T04:38:14Z",
+   "source_pushed": "2026-12-18T18:14:41Z",
    "status": "ok"
   },
   "abhilekh": {
@@ -287,7 +351,7 @@
   },
   "aethelgard-games": {
    "bytes": 11598,
-   "captured": "2026-12-15T14:22:22Z",
+   "captured": "2026-12-18T22:23:14Z",
    "source": "https://drsamonline.github.io/aethelgard-games/",
    "source_pushed": "2026-12-15T07:05:51Z",
    "status": "ok"
@@ -413,7 +477,7 @@
   },
   "app-endpoints": {
    "bytes": 14070,
-   "captured": "2026-12-15T14:22:27Z",
+   "captured": "2026-12-18T22:23:16Z",
    "source": "https://drsamonline.github.io/app-endpoints/",
    "source_pushed": "2026-12-14T21:30:31Z",
    "status": "ok"
@@ -723,7 +787,7 @@
   },
   "base-bench": {
    "bytes": 7336,
-   "captured": "2026-12-15T14:22:32Z",
+   "captured": "2026-12-18T22:23:18Z",
    "source": "https://drsamonline.github.io/base-bench/play/",
    "source_pushed": "2026-12-15T02:13:48Z",
    "status": "ok"
@@ -779,7 +843,7 @@
   },
   "code-kit": {
    "bytes": 5396,
-   "captured": "2026-12-15T14:22:36Z",
+   "captured": "2026-12-18T22:23:20Z",
    "source": "https://drsamonline.github.io/code-kit/",
    "source_pushed": "2026-12-15T06:46:34Z",
    "status": "ok"
@@ -794,21 +858,21 @@
   },
   "compfactory": {
    "bytes": 7682,
-   "captured": "2026-12-16T08:51:13Z",
+   "captured": "2026-12-18T22:23:23Z",
    "source": "https://drsamonline.github.io/compfactory/",
-   "source_pushed": "2026-12-13T04:39:12Z",
+   "source_pushed": "2026-12-18T18:03:07Z",
    "status": "ok"
   },
   "compress-kit": {
    "bytes": 8518,
-   "captured": "2026-12-15T14:22:39Z",
+   "captured": "2026-12-18T22:23:25Z",
    "source": "https://drsamonline.github.io/compress-kit/",
    "source_pushed": "2026-11-11T19:53:38Z",
    "status": "ok"
   },
   "conqueror-os": {
    "bytes": 9316,
-   "captured": "2026-12-15T14:22:41Z",
+   "captured": "2026-12-18T22:23:27Z",
    "source": "https://drsamonline.github.io/conqueror-os/",
    "source_pushed": "2026-12-15T11:05:53Z",
    "status": "ok"
@@ -829,7 +893,7 @@
   },
   "corpus-extendum": {
    "bytes": 14998,
-   "captured": "2026-12-15T14:22:44Z",
+   "captured": "2026-12-18T22:23:30Z",
    "source": "https://drsamonline.github.io/corpus-extendum/",
    "source_pushed": "2026-12-14T18:47:56Z",
    "status": "ok"
@@ -856,8 +920,8 @@
    "status": "ok"
   },
   "dance-fight": {
-   "bytes": 13280,
-   "captured": "2026-12-15T14:22:47Z",
+   "bytes": 13200,
+   "captured": "2026-12-18T22:23:33Z",
    "source": "https://drsamonline.github.io/dance-fight/",
    "source_pushed": "2026-12-15T02:23:48Z",
    "status": "ok"
@@ -942,22 +1006,22 @@
    "status": "placeholder"
   },
   "gentle-pediatrics-companion": {
-   "bytes": 17682,
-   "captured": "2026-12-15T14:22:51Z",
+   "bytes": 17632,
+   "captured": "2026-12-18T22:23:35Z",
    "source": "https://drsamonline.github.io/gentle-pediatrics-companion/",
    "source_pushed": "2026-12-15T09:14:28Z",
    "status": "ok"
   },
   "heavenzip": {
    "bytes": 12426,
-   "captured": "2026-12-16T08:51:43Z",
+   "captured": "2026-12-18T22:23:42Z",
    "source": "https://drsamonline.github.io/heavenzip/",
-   "source_pushed": "2026-12-13T04:39:30Z",
+   "source_pushed": "2026-12-18T18:07:42Z",
    "status": "ok"
   },
   "helioprism": {
    "bytes": 10904,
-   "captured": "2026-12-15T14:22:55Z",
+   "captured": "2026-12-18T22:23:45Z",
    "source": "https://drsamonline.github.io/helioprism/",
    "source_pushed": "2026-12-15T11:13:44Z",
    "status": "ok"
@@ -1021,9 +1085,9 @@
   },
   "kosh": {
    "bytes": 9680,
-   "captured": "2026-12-16T08:52:06Z",
+   "captured": "2026-12-18T22:23:47Z",
    "source": "https://drsamonline.github.io/kosh/",
-   "source_pushed": "2026-12-13T04:39:39Z",
+   "source_pushed": "2026-12-18T18:00:28Z",
    "status": "ok"
   },
   "lan-kit": {
@@ -1035,9 +1099,9 @@
   },
   "lexora": {
    "bytes": 12242,
-   "captured": "2026-12-18T05:50:53Z",
+   "captured": "2026-12-18T22:23:49Z",
    "source": "https://drsamonline.github.io/lexora/",
-   "source_pushed": "2026-12-18T00:47:59Z",
+   "source_pushed": "2026-12-18T17:55:04Z",
    "status": "ok"
   },
   "lm-kit": {
@@ -1098,7 +1162,7 @@
   },
   "motion-kit": {
    "bytes": 9298,
-   "captured": "2026-12-15T14:23:07Z",
+   "captured": "2026-12-18T22:23:52Z",
    "source": "https://drsamonline.github.io/motion-kit/",
    "source_pushed": "2026-11-12T01:16:35Z",
    "status": "ok"
@@ -1118,10 +1182,10 @@
    "status": "ok"
   },
   "neon-engine": {
-   "bytes": 11078,
-   "captured": "2026-12-18T13:16:01Z",
+   "bytes": 11140,
+   "captured": "2026-12-18T22:23:54Z",
    "source": "https://drsamonline.github.io/neon-engine/",
-   "source_pushed": "2026-12-18T06:44:22Z",
+   "source_pushed": "2026-12-18T18:43:35Z",
    "status": "ok"
   },
   "neon-games": {
@@ -1175,7 +1239,7 @@
   },
   "optical-kit": {
    "bytes": 6942,
-   "captured": "2026-12-15T14:23:12Z",
+   "captured": "2026-12-18T22:23:59Z",
    "source": "https://drsamonline.github.io/optical-kit/",
    "source_pushed": "2026-11-11T19:24:17Z",
    "status": "ok"
@@ -1210,7 +1274,7 @@
   },
   "read-live-transform-app": {
    "bytes": 21232,
-   "captured": "2026-12-15T14:23:15Z",
+   "captured": "2026-12-18T22:24:01Z",
    "source": "https://drsamonline.github.io/read-live-transform-app/",
    "source_pushed": "2026-12-15T05:12:04Z",
    "status": "ok"
@@ -1337,7 +1401,7 @@
   },
   "sui": {
    "bytes": 13710,
-   "captured": "2026-12-15T14:23:17Z",
+   "captured": "2026-12-18T22:24:03Z",
    "source": "https://drsamonline.github.io/sui/",
    "source_pushed": "2026-12-14T15:13:43Z",
    "status": "ok"
@@ -1472,9 +1536,9 @@
   },
   "ziptastic": {
    "bytes": 11974,
-   "captured": "2026-12-16T08:54:45Z",
+   "captured": "2026-12-18T22:24:06Z",
    "source": "https://drsamonline.github.io/ziptastic/",
-   "source_pushed": "2026-12-13T04:40:38Z",
+   "source_pushed": "2026-12-18T17:52:43Z",
    "status": "ok"
   }
  }
