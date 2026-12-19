@@ -7,20 +7,24 @@
  *                   offline you get the last one that worked.
  *   cache-first     fonts and icons, which never change without changing their name.
  */
-const CACHE = 'abhilekh-v10';
+const CACHE = 'abhilekh-v11';
 
 const SHELL = [
+  "licence-pubkey.js",
   './', 'index.html', 'app.css',
   'web-kit.js', 'export-kit.js', 'print-css.js', 'abhilekh.js', 'repertory-kit.js',
   'manifest.webmanifest'
 ];
 
 const PACKS = [
+  "packs/repertory-boericke.pack.js",
   'packs/homoeopathy-nch.pack.js', 'packs/shco-3rd.pack.js', 'packs/nabh-6.pack.js',
   'packs/ayush-1.pack.js', 'packs/nabh-entry-2.pack.js', 'packs/ayush-entry-1.pack.js'
 ];
 
 const FIXED = [
+  "icons/icon-192.png",
+  "icons/icon-512.png",
   'icons/icon.svg', 'fonts/noto-devanagari-regular.woff2', 'fonts/noto-devanagari-bold.woff2',
   'fonts/noto-gujarati-regular.woff2', 'fonts/noto-gujarati-bold.woff2'
 ];
