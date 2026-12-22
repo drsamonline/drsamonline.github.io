@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-22T14:36:00Z",
+ "generated_at": "2026-12-22T23:30:41Z",
  "shots": {
   "APEX": {
    "bytes": 13134,
@@ -31,9 +31,9 @@
   },
   "BLINKTRANSFER": {
    "bytes": 13602,
-   "captured": "2026-12-22T14:33:49Z",
+   "captured": "2026-12-22T23:30:17Z",
    "source": "https://drsamonline.github.io/BLINKTRANSFER/",
-   "source_pushed": "2026-12-22T11:48:00Z",
+   "source_pushed": "2026-12-22T17:04:48Z",
    "status": "ok"
   },
   "CLDR": {
@@ -163,9 +163,9 @@
   },
   "MATERIA-MEDICA-BUILDER": {
    "bytes": 17006,
-   "captured": "2026-12-20T12:48:42Z",
+   "captured": "2026-12-22T23:30:28Z",
    "source": "https://drsamonline.github.io/MATERIA-MEDICA-BUILDER/",
-   "source_pushed": "2026-12-20T09:25:57Z",
+   "source_pushed": "2026-12-22T20:06:11Z",
    "status": "ok"
   },
   "Matneo": {
@@ -191,16 +191,16 @@
   },
   "NIDHI": {
    "bytes": 11758,
-   "captured": "2026-12-19T21:38:49Z",
+   "captured": "2026-12-22T23:30:34Z",
    "source": "https://drsamonline.github.io/NIDHI/",
    "source_pushed": "2026-12-19T12:49:55Z",
    "status": "ok"
   },
   "Nived": {
    "bytes": 10436,
-   "captured": "2026-12-22T14:35:19Z",
+   "captured": "2026-12-22T23:30:36Z",
    "source": "https://drsamonline.github.io/Nived/",
-   "source_pushed": "2026-12-22T11:54:06Z",
+   "source_pushed": "2026-12-22T20:55:27Z",
    "status": "ok"
   },
   "OMI": {
@@ -338,7 +338,7 @@
   },
   "a2z": {
    "bytes": 11130,
-   "captured": "2026-12-19T21:38:32Z",
+   "captured": "2026-12-22T23:30:14Z",
    "source": "https://drsamonline.github.io/a2z/",
    "source_pushed": "2026-12-19T12:50:18Z",
    "status": "ok"
@@ -830,9 +830,9 @@
   },
   "canteen-lan": {
    "bytes": 13950,
-   "captured": "2026-12-22T14:33:59Z",
+   "captured": "2026-12-22T23:30:19Z",
    "source": "https://drsamonline.github.io/canteen-lan/",
-   "source_pushed": "2026-12-15T20:23:54Z",
+   "source_pushed": "2026-12-22T20:23:59Z",
    "status": "ok"
   },
   "case-kit": {
@@ -886,10 +886,10 @@
    "status": "ok"
   },
   "control-panel": {
-   "bytes": 21402,
-   "captured": "2026-12-22T14:34:10Z",
+   "bytes": 21346,
+   "captured": "2026-12-22T23:30:21Z",
    "source": "https://drsamonline.github.io/control-panel/",
-   "source_pushed": "2026-12-16T03:57:48Z",
+   "source_pushed": "2026-12-22T16:10:43Z",
    "status": "ok"
   },
   "corefit-md": {
@@ -922,7 +922,7 @@
   },
   "dailyforge": {
    "bytes": 10680,
-   "captured": "2026-12-19T21:38:37Z",
+   "captured": "2026-12-22T23:30:24Z",
    "source": "https://drsamonline.github.io/dailyforge/",
    "source_pushed": "2026-12-19T13:21:07Z",
    "status": "ok"
@@ -1064,10 +1064,10 @@
    "status": "placeholder"
   },
   "idle-city-ages-of-growth": {
-   "bytes": 15776,
-   "captured": "2026-12-22T14:34:42Z",
+   "bytes": 15816,
+   "captured": "2026-12-22T23:30:26Z",
    "source": "https://drsamonline.github.io/idle-city-ages-of-growth/",
-   "source_pushed": "2026-12-22T07:55:32Z",
+   "source_pushed": "2026-12-22T16:14:09Z",
    "status": "ok"
   },
   "kent-repertory-explorer": {
@@ -1197,10 +1197,10 @@
    "status": "ok"
   },
   "neon-engine": {
-   "bytes": 11070,
-   "captured": "2026-12-21T16:06:32Z",
+   "bytes": 11082,
+   "captured": "2026-12-22T23:30:32Z",
    "source": "https://drsamonline.github.io/neon-engine/",
-   "source_pushed": "2026-12-21T11:36:43Z",
+   "source_pushed": "2026-12-22T18:35:50Z",
    "status": "ok"
   },
   "neon-games": {
@@ -1324,9 +1324,9 @@
   },
   "retro-strike": {
    "bytes": 18206,
-   "captured": "2026-12-21T16:06:49Z",
+   "captured": "2026-12-22T23:30:39Z",
    "source": "https://drsamonline.github.io/retro-strike/",
-   "source_pushed": "2026-12-21T12:43:59Z",
+   "source_pushed": "2026-12-22T16:13:58Z",
    "status": "ok"
   },
   "saga-vn-engine": {
@@ -1523,7 +1523,7 @@
   },
   "weft8-hardware": {
    "bytes": 15954,
-   "captured": "2026-12-19T21:39:01Z",
+   "captured": "2026-12-22T23:30:41Z",
    "source": "https://drsamonline.github.io/weft8-hardware/",
    "source_pushed": "2026-12-19T13:21:12Z",
    "status": "ok"
