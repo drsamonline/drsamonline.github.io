@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-23T23:27:49Z",
+ "generated_at": "2026-12-24T06:39:39Z",
  "shots": {
   "APEX": {
    "bytes": 13694,
@@ -112,9 +112,9 @@
   },
   "HMS": {
    "bytes": 21478,
-   "captured": "2026-12-23T06:28:35Z",
+   "captured": "2026-12-24T06:39:29Z",
    "source": "https://drsamonline.github.io/HMS/",
-   "source_pushed": "2026-12-23T00:54:55Z",
+   "source_pushed": "2026-12-24T00:43:40Z",
    "status": "ok"
   },
   "Hellgate": {
@@ -184,7 +184,7 @@
   },
   "NEO": {
    "bytes": 20242,
-   "captured": "2026-12-21T06:11:28Z",
+   "captured": "2026-12-24T06:39:32Z",
    "source": "https://drsamonline.github.io/NEO/",
    "source_pushed": "2026-12-21T00:42:41Z",
    "status": "ok"
@@ -198,9 +198,9 @@
   },
   "Nived": {
    "bytes": 10436,
-   "captured": "2026-12-23T23:27:47Z",
+   "captured": "2026-12-24T06:39:34Z",
    "source": "https://drsamonline.github.io/Nived/",
-   "source_pushed": "2026-12-23T20:19:15Z",
+   "source_pushed": "2026-12-24T00:34:18Z",
    "status": "ok"
   },
   "OMI": {
@@ -293,7 +293,7 @@
   },
   "ULTIMATE-WINDOWS-OPTIMIZER": {
    "bytes": 21180,
-   "captured": "2026-12-21T06:11:33Z",
+   "captured": "2026-12-24T06:39:36Z",
    "source": "https://drsamonline.github.io/ULTIMATE-WINDOWS-OPTIMIZER/",
    "source_pushed": "2026-12-21T03:50:13Z",
    "status": "ok"
@@ -485,7 +485,7 @@
   },
   "app-endpoints": {
    "bytes": 14070,
-   "captured": "2026-12-21T06:11:10Z",
+   "captured": "2026-12-24T06:39:12Z",
    "source": "https://drsamonline.github.io/app-endpoints/",
    "source_pushed": "2026-12-21T04:09:54Z",
    "status": "ok"
@@ -618,7 +618,7 @@
   },
   "app-organon-reader": {
    "bytes": 8350,
-   "captured": "2026-12-21T06:11:12Z",
+   "captured": "2026-12-24T06:39:15Z",
    "source": "https://drsamonline.github.io/app-organon-reader/",
    "source_pushed": "2026-12-21T04:09:53Z",
    "status": "ok"
@@ -730,7 +730,7 @@
   },
   "app-thermals": {
    "bytes": 15188,
-   "captured": "2026-12-21T06:11:15Z",
+   "captured": "2026-12-24T06:39:17Z",
    "source": "https://drsamonline.github.io/app-thermals/",
    "source_pushed": "2026-12-21T03:50:00Z",
    "status": "ok"
@@ -750,8 +750,8 @@
    "status": "ok"
   },
   "art-kit": {
-   "bytes": 10188,
-   "captured": "2026-12-21T06:11:17Z",
+   "bytes": 10186,
+   "captured": "2026-12-24T06:39:20Z",
    "source": "https://drsamonline.github.io/art-kit/",
    "source_pushed": "2026-12-14T06:44:50Z",
    "status": "ok"
@@ -765,16 +765,16 @@
   },
   "audio-kit": {
    "bytes": 10894,
-   "captured": "2026-12-21T06:11:19Z",
+   "captured": "2026-12-24T06:39:22Z",
    "source": "https://drsamonline.github.io/audio-kit/",
    "source_pushed": "2026-12-14T06:44:59Z",
    "status": "ok"
   },
   "audit": {
    "bytes": 7116,
-   "captured": "2026-12-23T14:15:24Z",
+   "captured": "2026-12-24T06:39:24Z",
    "source": "https://drsamonline.github.io/audit/",
-   "source_pushed": "2026-12-23T11:00:25Z",
+   "source_pushed": "2026-12-24T03:41:16Z",
    "status": "ok"
   },
   "backup": {
@@ -1007,7 +1007,7 @@
   },
   "game-kit": {
    "bytes": 8954,
-   "captured": "2026-12-21T06:11:24Z",
+   "captured": "2026-12-24T06:39:27Z",
    "source": "https://drsamonline.github.io/game-kit/",
    "source_pushed": "2026-12-14T06:48:36Z",
    "status": "ok"
@@ -1017,7 +1017,7 @@
    "captured": null,
    "reason": "Error",
    "source": "",
-   "source_pushed": "2026-12-22T11:30:15Z",
+   "source_pushed": "2026-12-24T00:42:41Z",
    "status": "placeholder"
   },
   "gentle-pediatrics-companion": {
@@ -1495,7 +1495,7 @@
   },
   "volumen": {
    "bytes": 10762,
-   "captured": "2026-12-21T06:11:38Z",
+   "captured": "2026-12-24T06:39:39Z",
    "source": "https://drsamonline.github.io/volumen/",
    "source_pushed": "2026-12-21T04:09:51Z",
    "status": "ok"
