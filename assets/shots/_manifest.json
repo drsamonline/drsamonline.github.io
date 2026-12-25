@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-24T19:11:40Z",
+ "generated_at": "2026-12-25T06:53:53Z",
  "shots": {
   "APEX": {
    "bytes": 13694,
@@ -37,8 +37,8 @@
    "status": "ok"
   },
   "CLDR": {
-   "bytes": 15188,
-   "captured": "2026-12-22T00:58:46Z",
+   "bytes": 15204,
+   "captured": "2026-12-25T06:53:09Z",
    "source": "https://drsamonline.github.io/CLDR/",
    "source_pushed": "2026-12-21T18:36:55Z",
    "status": "ok"
@@ -53,9 +53,9 @@
   },
   "Cobble": {
    "bytes": 14298,
-   "captured": "2026-12-22T00:58:49Z",
+   "captured": "2026-12-25T06:53:12Z",
    "source": "https://drsamonline.github.io/Cobble/",
-   "source_pushed": "2026-12-21T18:06:07Z",
+   "source_pushed": "2026-12-25T02:32:28Z",
    "status": "ok"
   },
   "DayDoc": {
@@ -112,9 +112,9 @@
   },
   "HMS": {
    "bytes": 21478,
-   "captured": "2026-12-24T06:39:29Z",
+   "captured": "2026-12-25T06:53:23Z",
    "source": "https://drsamonline.github.io/HMS/",
-   "source_pushed": "2026-12-24T00:43:40Z",
+   "source_pushed": "2026-12-25T00:48:16Z",
    "status": "ok"
   },
   "Hellgate": {
@@ -149,14 +149,14 @@
   },
   "KILN": {
    "bytes": 13748,
-   "captured": "2026-12-24T16:26:58Z",
+   "captured": "2026-12-25T06:53:26Z",
    "source": "https://drsamonline.github.io/KILN/",
-   "source_pushed": "2026-12-24T11:40:59Z",
+   "source_pushed": "2026-12-25T06:51:14Z",
    "status": "ok"
   },
   "LARGE_GLOBE": {
    "bytes": 14932,
-   "captured": "2026-12-22T00:59:09Z",
+   "captured": "2026-12-25T06:53:33Z",
    "source": "https://drsamonline.github.io/LARGE_GLOBE/",
    "source_pushed": "2026-12-22T00:39:33Z",
    "status": "ok"
@@ -198,9 +198,9 @@
   },
   "Nived": {
    "bytes": 10436,
-   "captured": "2026-12-24T16:27:15Z",
+   "captured": "2026-12-25T06:53:40Z",
    "source": "https://drsamonline.github.io/Nived/",
-   "source_pushed": "2026-12-24T14:31:44Z",
+   "source_pushed": "2026-12-25T06:44:05Z",
    "status": "ok"
   },
   "OMI": {
@@ -271,9 +271,9 @@
   },
   "TaskMeet": {
    "bytes": 18020,
-   "captured": "2026-12-24T16:27:31Z",
+   "captured": "2026-12-25T06:53:45Z",
    "source": "https://drsamonline.github.io/TaskMeet/",
-   "source_pushed": "2026-12-21T12:04:50Z",
+   "source_pushed": "2026-12-25T02:32:26Z",
    "status": "ok"
   },
   "Terminal": {
@@ -307,9 +307,9 @@
   },
   "Veldra": {
    "bytes": 17082,
-   "captured": "2026-12-23T14:16:12Z",
+   "captured": "2026-12-25T06:53:50Z",
    "source": "https://drsamonline.github.io/Veldra/",
-   "source_pushed": "2026-12-23T11:59:33Z",
+   "source_pushed": "2026-12-25T02:34:11Z",
    "status": "ok"
   },
   "WinForge": {
@@ -772,9 +772,9 @@
   },
   "audit": {
    "bytes": 7162,
-   "captured": "2026-12-24T16:26:33Z",
+   "captured": "2026-12-25T06:53:07Z",
    "source": "https://drsamonline.github.io/audit/",
-   "source_pushed": "2026-12-24T10:59:31Z",
+   "source_pushed": "2026-12-25T03:33:49Z",
    "status": "ok"
   },
   "backup": {
@@ -861,19 +861,19 @@
    "captured": null,
    "reason": "Error",
    "source": "",
-   "source_pushed": "2026-12-23T11:56:33Z",
+   "source_pushed": "2026-12-25T02:35:11Z",
    "status": "placeholder"
   },
   "compfactory": {
    "bytes": 7682,
-   "captured": "2026-12-22T00:58:51Z",
+   "captured": "2026-12-25T06:53:14Z",
    "source": "https://drsamonline.github.io/compfactory/",
    "source_pushed": "2026-12-18T18:03:07Z",
    "status": "ok"
   },
   "compress-kit": {
    "bytes": 8518,
-   "captured": "2026-12-22T00:58:53Z",
+   "captured": "2026-12-25T06:53:16Z",
    "source": "https://drsamonline.github.io/compress-kit/",
    "source_pushed": "2026-11-11T19:53:38Z",
    "status": "ok"
@@ -908,7 +908,7 @@
   },
   "corpus-extendum-vault-01": {
    "bytes": 10642,
-   "captured": "2026-12-22T00:58:56Z",
+   "captured": "2026-12-25T06:53:19Z",
    "source": "https://drsamonline.github.io/corpus-extendum-vault-01/",
    "source_pushed": "2026-12-22T00:35:51Z",
    "status": "ok"
@@ -964,10 +964,10 @@
    "status": "ok"
   },
   "eon-commando": {
-   "bytes": 11158,
-   "captured": "2026-12-24T16:26:43Z",
+   "bytes": 11136,
+   "captured": "2026-12-25T06:53:21Z",
    "source": "https://drsamonline.github.io/eon-commando/",
-   "source_pushed": "2026-12-21T11:48:56Z",
+   "source_pushed": "2026-12-25T02:35:22Z",
    "status": "ok"
   },
   "export-kit": {
@@ -1079,7 +1079,7 @@
   },
   "kinemorph": {
    "bytes": 13358,
-   "captured": "2026-12-22T00:59:04Z",
+   "captured": "2026-12-25T06:53:28Z",
    "source": "https://drsamonline.github.io/kinemorph/",
    "source_pushed": "2026-12-21T18:06:20Z",
    "status": "ok"
@@ -1100,7 +1100,7 @@
   },
   "kosh": {
    "bytes": 9680,
-   "captured": "2026-12-22T00:59:06Z",
+   "captured": "2026-12-25T06:53:31Z",
    "source": "https://drsamonline.github.io/kosh/",
    "source_pushed": "2026-12-18T18:00:28Z",
    "status": "ok"
@@ -1135,9 +1135,9 @@
   },
   "lofi-studio-pro": {
    "bytes": 10024,
-   "captured": "2026-12-22T00:59:11Z",
+   "captured": "2026-12-25T06:53:36Z",
    "source": "https://drsamonline.github.io/lofi-studio-pro/",
-   "source_pushed": "2026-12-21T18:06:09Z",
+   "source_pushed": "2026-12-25T02:34:59Z",
    "status": "ok"
   },
   "lumen": {
@@ -1177,7 +1177,7 @@
   },
   "motion-kit": {
    "bytes": 9298,
-   "captured": "2026-12-22T00:59:13Z",
+   "captured": "2026-12-25T06:53:38Z",
    "source": "https://drsamonline.github.io/motion-kit/",
    "source_pushed": "2026-11-12T01:16:35Z",
    "status": "ok"
@@ -1254,7 +1254,7 @@
   },
   "optical-kit": {
    "bytes": 6942,
-   "captured": "2026-12-22T00:59:18Z",
+   "captured": "2026-12-25T06:53:43Z",
    "source": "https://drsamonline.github.io/optical-kit/",
    "source_pushed": "2026-11-11T19:24:17Z",
    "status": "ok"
@@ -1431,9 +1431,9 @@
   },
   "tessera": {
    "bytes": 13708,
-   "captured": "2026-12-24T19:11:40Z",
+   "captured": "2026-12-25T06:53:48Z",
    "source": "https://drsamonline.github.io/tessera/",
-   "source_pushed": "2026-12-24T18:44:43Z",
+   "source_pushed": "2026-12-25T02:43:52Z",
    "status": "ok"
   },
   "tessera-app": {
@@ -1551,7 +1551,7 @@
   },
   "ziptastic": {
    "bytes": 11974,
-   "captured": "2026-12-22T00:59:23Z",
+   "captured": "2026-12-25T06:53:53Z",
    "source": "https://drsamonline.github.io/ziptastic/",
    "source_pushed": "2026-12-18T17:52:43Z",
    "status": "ok"
