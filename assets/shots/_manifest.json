@@ -1,9 +1,9 @@
 {
- "generated_at": "2026-12-26T13:39:17Z",
+ "generated_at": "2026-12-26T22:23:31Z",
  "shots": {
   "APEX": {
    "bytes": 13694,
-   "captured": "2026-12-23T14:15:10Z",
+   "captured": "2026-12-26T22:22:40Z",
    "source": "https://drsamonline.github.io/APEX/",
    "source_pushed": "2026-12-23T11:06:26Z",
    "status": "ok"
@@ -105,7 +105,7 @@
   },
   "HHMSPHARMA": {
    "bytes": 21176,
-   "captured": "2026-12-23T14:15:38Z",
+   "captured": "2026-12-26T22:23:05Z",
    "source": "https://drsamonline.github.io/HHMSPHARMA/",
    "source_pushed": "2026-12-20T10:21:01Z",
    "status": "ok"
@@ -198,9 +198,9 @@
   },
   "Nived": {
    "bytes": 10436,
-   "captured": "2026-12-26T13:39:17Z",
+   "captured": "2026-12-26T22:23:12Z",
    "source": "https://drsamonline.github.io/Nived/",
-   "source_pushed": "2026-12-26T10:44:13Z",
+   "source_pushed": "2026-12-26T20:34:25Z",
    "status": "ok"
   },
   "OMI": {
@@ -221,7 +221,7 @@
   },
   "Repertorium-Publicum": {
    "bytes": 16948,
-   "captured": "2026-12-23T14:15:54Z",
+   "captured": "2026-12-26T22:23:20Z",
    "source": "https://drsamonline.github.io/Repertorium-Publicum/",
    "source_pushed": "2026-12-23T11:25:25Z",
    "status": "ok"
@@ -345,14 +345,14 @@
   },
   "abhilekh": {
    "bytes": 13338,
-   "captured": "2026-12-23T14:15:05Z",
+   "captured": "2026-12-26T22:22:35Z",
    "source": "https://drsamonline.github.io/abhilekh/",
    "source_pushed": "2026-12-23T11:06:39Z",
    "status": "ok"
   },
   "accent-oracle": {
    "bytes": 14974,
-   "captured": "2026-12-23T14:15:07Z",
+   "captured": "2026-12-26T22:22:38Z",
    "source": "https://drsamonline.github.io/accent-oracle/",
    "source_pushed": "2026-12-23T11:21:23Z",
    "status": "ok"
@@ -443,7 +443,7 @@
   },
   "app-clip-loom": {
    "bytes": 14564,
-   "captured": "2026-12-23T14:15:12Z",
+   "captured": "2026-12-26T22:22:42Z",
    "source": "https://drsamonline.github.io/app-clip-loom/",
    "source_pushed": "2026-12-23T11:21:10Z",
    "status": "ok"
@@ -478,7 +478,7 @@
   },
   "app-encrypted-case-log": {
    "bytes": 14174,
-   "captured": "2026-12-23T14:15:15Z",
+   "captured": "2026-12-26T22:22:46Z",
    "source": "https://drsamonline.github.io/app-encrypted-case-log/",
    "source_pushed": "2026-12-23T11:21:12Z",
    "status": "ok"
@@ -520,7 +520,7 @@
   },
   "app-jacquard": {
    "bytes": 15826,
-   "captured": "2026-12-23T14:15:17Z",
+   "captured": "2026-12-26T22:22:48Z",
    "source": "https://drsamonline.github.io/app-jacquard/",
    "source_pushed": "2026-12-23T11:21:14Z",
    "status": "ok"
@@ -597,7 +597,7 @@
   },
   "app-opd-register": {
    "bytes": 15396,
-   "captured": "2026-12-23T14:15:20Z",
+   "captured": "2026-12-26T22:22:51Z",
    "source": "https://drsamonline.github.io/app-opd-register/",
    "source_pushed": "2026-12-23T11:21:20Z",
    "status": "ok"
@@ -744,7 +744,7 @@
   },
   "app-weft-puzzles": {
    "bytes": 10542,
-   "captured": "2026-12-23T14:15:22Z",
+   "captured": "2026-12-26T22:22:53Z",
    "source": "https://drsamonline.github.io/app-weft-puzzles/",
    "source_pushed": "2026-12-23T11:21:16Z",
    "status": "ok"
@@ -802,7 +802,7 @@
   },
   "blinkcode-ai": {
    "bytes": 13640,
-   "captured": "2026-12-23T14:15:26Z",
+   "captured": "2026-12-26T22:22:55Z",
    "source": "https://drsamonline.github.io/blinkcode-ai/",
    "source_pushed": "2026-12-23T11:06:28Z",
    "status": "ok"
@@ -880,7 +880,7 @@
   },
   "conqueror-os": {
    "bytes": 9316,
-   "captured": "2026-12-23T14:15:28Z",
+   "captured": "2026-12-26T22:22:58Z",
    "source": "https://drsamonline.github.io/conqueror-os/",
    "source_pushed": "2026-12-23T11:09:04Z",
    "status": "ok"
@@ -958,7 +958,7 @@
   },
   "eldervale": {
    "bytes": 12262,
-   "captured": "2026-12-23T14:15:31Z",
+   "captured": "2026-12-26T22:23:00Z",
    "source": "https://drsamonline.github.io/eldervale/",
    "source_pushed": "2026-12-23T11:06:32Z",
    "status": "ok"
@@ -1036,7 +1036,7 @@
   },
   "helioprism": {
    "bytes": 10904,
-   "captured": "2026-12-23T14:15:35Z",
+   "captured": "2026-12-26T22:23:03Z",
    "source": "https://drsamonline.github.io/helioprism/",
    "source_pushed": "2026-12-23T11:08:44Z",
    "status": "ok"
@@ -1149,7 +1149,7 @@
   },
   "markdown-kit": {
    "bytes": 9648,
-   "captured": "2026-12-23T14:15:45Z",
+   "captured": "2026-12-26T22:23:07Z",
    "source": "https://drsamonline.github.io/markdown-kit/",
    "source_pushed": "2026-12-20T10:42:19Z",
    "status": "ok"
@@ -1197,10 +1197,10 @@
    "status": "ok"
   },
   "neon-engine": {
-   "bytes": 11070,
-   "captured": "2026-12-25T19:00:17Z",
+   "bytes": 11140,
+   "captured": "2026-12-26T22:23:10Z",
    "source": "https://drsamonline.github.io/neon-engine/",
-   "source_pushed": "2026-12-25T18:40:06Z",
+   "source_pushed": "2026-12-26T18:45:14Z",
    "status": "ok"
   },
   "neon-games": {
@@ -1233,7 +1233,7 @@
   },
   "nodus": {
    "bytes": 11876,
-   "captured": "2026-12-23T14:15:49Z",
+   "captured": "2026-12-26T22:23:14Z",
    "source": "https://drsamonline.github.io/nodus/",
    "source_pushed": "2026-12-20T09:10:10Z",
    "status": "ok"
@@ -1261,7 +1261,7 @@
   },
   "pico": {
    "bytes": 15748,
-   "captured": "2026-12-23T14:15:52Z",
+   "captured": "2026-12-26T22:23:17Z",
    "source": "https://drsamonline.github.io/pico/",
    "source_pushed": "2026-12-23T11:35:58Z",
    "status": "ok"
@@ -1317,7 +1317,7 @@
   },
   "repertory-reader": {
    "bytes": 15352,
-   "captured": "2026-12-23T14:15:56Z",
+   "captured": "2026-12-26T22:23:22Z",
    "source": "https://drsamonline.github.io/repertory-reader/",
    "source_pushed": "2026-12-23T11:35:54Z",
    "status": "ok"
@@ -1346,7 +1346,7 @@
   },
   "savehorse": {
    "bytes": 11120,
-   "captured": "2026-12-23T14:15:59Z",
+   "captured": "2026-12-26T22:23:24Z",
    "source": "https://drsamonline.github.io/savehorse/",
    "source_pushed": "2026-12-20T11:10:20Z",
    "status": "ok"
@@ -1381,7 +1381,7 @@
   },
   "smartbill-app": {
    "bytes": 18812,
-   "captured": "2026-12-23T14:16:01Z",
+   "captured": "2026-12-26T22:23:27Z",
    "source": "https://drsamonline.github.io/smartbill-app/",
    "source_pushed": "2026-12-23T11:38:42Z",
    "status": "ok"
@@ -1402,7 +1402,7 @@
   },
   "sorex": {
    "bytes": 11504,
-   "captured": "2026-12-23T14:16:03Z",
+   "captured": "2026-12-26T22:23:29Z",
    "source": "https://drsamonline.github.io/sorex/",
    "source_pushed": "2026-12-20T09:10:02Z",
    "status": "ok"
@@ -1460,7 +1460,7 @@
   },
   "today-card": {
    "bytes": 5726,
-   "captured": "2026-12-23T14:16:10Z",
+   "captured": "2026-12-26T22:23:31Z",
    "source": "https://drsamonline.github.io/today-card/",
    "source_pushed": "2026-12-13T05:14:22Z",
    "status": "ok"
