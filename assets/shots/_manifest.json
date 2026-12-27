@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-27T06:25:30Z",
+ "generated_at": "2026-12-27T13:53:48Z",
  "shots": {
   "APEX": {
    "bytes": 13694,
@@ -149,9 +149,9 @@
   },
   "KILN": {
    "bytes": 13748,
-   "captured": "2026-12-25T18:59:43Z",
+   "captured": "2026-12-27T13:53:36Z",
    "source": "https://drsamonline.github.io/KILN/",
-   "source_pushed": "2026-12-25T11:39:00Z",
+   "source_pushed": "2026-12-27T11:15:58Z",
    "status": "ok"
   },
   "LARGE_GLOBE": {
@@ -184,7 +184,7 @@
   },
   "NEO": {
    "bytes": 20242,
-   "captured": "2026-12-24T06:39:32Z",
+   "captured": "2026-12-27T13:53:41Z",
    "source": "https://drsamonline.github.io/NEO/",
    "source_pushed": "2026-12-21T00:42:41Z",
    "status": "ok"
@@ -198,9 +198,9 @@
   },
   "Nived": {
    "bytes": 10436,
-   "captured": "2026-12-27T06:25:28Z",
+   "captured": "2026-12-27T13:53:43Z",
    "source": "https://drsamonline.github.io/Nived/",
-   "source_pushed": "2026-12-27T06:11:24Z",
+   "source_pushed": "2026-12-27T13:45:50Z",
    "status": "ok"
   },
   "OMI": {
@@ -292,8 +292,8 @@
    "status": "ok"
   },
   "ULTIMATE-WINDOWS-OPTIMIZER": {
-   "bytes": 21180,
-   "captured": "2026-12-24T06:39:36Z",
+   "bytes": 21182,
+   "captured": "2026-12-27T13:53:45Z",
    "source": "https://drsamonline.github.io/ULTIMATE-WINDOWS-OPTIMIZER/",
    "source_pushed": "2026-12-21T03:50:13Z",
    "status": "ok"
@@ -485,7 +485,7 @@
   },
   "app-endpoints": {
    "bytes": 14070,
-   "captured": "2026-12-24T06:39:12Z",
+   "captured": "2026-12-27T13:53:19Z",
    "source": "https://drsamonline.github.io/app-endpoints/",
    "source_pushed": "2026-12-21T04:09:54Z",
    "status": "ok"
@@ -618,7 +618,7 @@
   },
   "app-organon-reader": {
    "bytes": 8350,
-   "captured": "2026-12-24T06:39:15Z",
+   "captured": "2026-12-27T13:53:22Z",
    "source": "https://drsamonline.github.io/app-organon-reader/",
    "source_pushed": "2026-12-21T04:09:53Z",
    "status": "ok"
@@ -730,7 +730,7 @@
   },
   "app-thermals": {
    "bytes": 15188,
-   "captured": "2026-12-24T06:39:17Z",
+   "captured": "2026-12-27T13:53:24Z",
    "source": "https://drsamonline.github.io/app-thermals/",
    "source_pushed": "2026-12-21T03:50:00Z",
    "status": "ok"
@@ -751,7 +751,7 @@
   },
   "art-kit": {
    "bytes": 10186,
-   "captured": "2026-12-24T06:39:20Z",
+   "captured": "2026-12-27T13:53:26Z",
    "source": "https://drsamonline.github.io/art-kit/",
    "source_pushed": "2026-12-14T06:44:50Z",
    "status": "ok"
@@ -765,16 +765,16 @@
   },
   "audio-kit": {
    "bytes": 10894,
-   "captured": "2026-12-24T06:39:22Z",
+   "captured": "2026-12-27T13:53:29Z",
    "source": "https://drsamonline.github.io/audio-kit/",
    "source_pushed": "2026-12-14T06:44:59Z",
    "status": "ok"
   },
   "audit": {
-   "bytes": 7180,
-   "captured": "2026-12-27T06:25:20Z",
+   "bytes": 7268,
+   "captured": "2026-12-27T13:53:31Z",
    "source": "https://drsamonline.github.io/audit/",
-   "source_pushed": "2026-12-27T03:34:43Z",
+   "source_pushed": "2026-12-27T10:46:42Z",
    "status": "ok"
   },
   "backup": {
@@ -1007,7 +1007,7 @@
   },
   "game-kit": {
    "bytes": 8954,
-   "captured": "2026-12-24T06:39:27Z",
+   "captured": "2026-12-27T13:53:33Z",
    "source": "https://drsamonline.github.io/game-kit/",
    "source_pushed": "2026-12-14T06:48:36Z",
    "status": "ok"
@@ -1114,9 +1114,9 @@
   },
   "lexora": {
    "bytes": 12242,
-   "captured": "2026-12-26T13:39:15Z",
+   "captured": "2026-12-27T13:53:38Z",
    "source": "https://drsamonline.github.io/lexora/",
-   "source_pushed": "2026-12-26T12:37:01Z",
+   "source_pushed": "2026-12-27T12:38:26Z",
    "status": "ok"
   },
   "lm-kit": {
@@ -1495,7 +1495,7 @@
   },
   "volumen": {
    "bytes": 10762,
-   "captured": "2026-12-24T06:39:39Z",
+   "captured": "2026-12-27T13:53:48Z",
    "source": "https://drsamonline.github.io/volumen/",
    "source_pushed": "2026-12-21T04:09:51Z",
    "status": "ok"
