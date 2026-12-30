@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-30T07:08:09Z",
+ "generated_at": "2026-12-30T19:52:02Z",
  "owner": "drsamonline",
  "count": 172,
  "kits": 40,
@@ -209,7 +209,7 @@
    "tag": "403 tools · one file",
    "lang": "Python",
    "stars": 1,
-   "pushed": "2026-12-29T18:51:08Z",
+   "pushed": "2026-12-30T12:12:42Z",
    "archived": false,
    "topics": [
     "cli-tool",
@@ -1683,7 +1683,7 @@
    "tag": "",
    "lang": "Python",
    "stars": 1,
-   "pushed": "2026-12-30T03:41:03Z",
+   "pushed": "2026-12-30T16:59:27Z",
    "archived": false,
    "topics": [
     "changelog",
@@ -2097,7 +2097,7 @@
    "tag": "",
    "lang": "Rust",
    "stars": 1,
-   "pushed": "2026-12-29T18:07:21Z",
+   "pushed": "2026-12-30T17:09:30Z",
    "archived": false,
    "topics": [],
    "hasPages": false,
@@ -2556,14 +2556,14 @@
    "desc": "An equation becomes a melody, a timbre, or a whole track. It reads the mathematics as written, samples it through the complex plane, quantises the result to a scale, and a sequencer places it.",
    "cat": "other",
    "catLabel": "Other / New",
-   "demo": false,
+   "demo": true,
    "feat": false,
    "rel": false,
    "kicker": "",
    "tag": "",
    "lang": "JavaScript",
    "stars": 1,
-   "pushed": "2026-12-29T18:03:52Z",
+   "pushed": "2026-12-30T17:08:29Z",
    "archived": false,
    "topics": [],
    "hasPages": true,
@@ -3234,7 +3234,7 @@
    "tag": "",
    "lang": "HTML",
    "stars": 1,
-   "pushed": "2026-12-29T12:45:45Z",
+   "pushed": "2026-12-30T12:00:26Z",
    "archived": false,
    "topics": [
     "app-builder",
@@ -3458,7 +3458,7 @@
    "tag": "",
    "lang": "Python",
    "stars": 1,
-   "pushed": "2026-12-29T12:45:01Z",
+   "pushed": "2026-12-30T12:42:01Z",
    "archived": false,
    "topics": [
     "codec",
@@ -3509,7 +3509,7 @@
    "tag": "",
    "lang": "HTML",
    "stars": 1,
-   "pushed": "2026-12-29T18:07:03Z",
+   "pushed": "2026-12-30T07:12:10Z",
    "archived": false,
    "topics": [
     "cli",
@@ -3728,7 +3728,7 @@
    "tag": "",
    "lang": "JavaScript",
    "stars": 1,
-   "pushed": "2026-12-29T18:10:19Z",
+   "pushed": "2026-12-30T07:15:28Z",
    "archived": false,
    "topics": [
     "education",
@@ -3926,7 +3926,7 @@
    "tag": "",
    "lang": "Rust",
    "stars": 3,
-   "pushed": "2026-12-29T18:03:23Z",
+   "pushed": "2026-12-30T17:12:32Z",
    "archived": false,
    "topics": [
     "compiler",
@@ -3954,7 +3954,7 @@
    "tag": "",
    "lang": "JavaScript",
    "stars": 1,
-   "pushed": "2026-12-29T18:44:33Z",
+   "pushed": "2026-12-30T18:40:06Z",
    "archived": false,
    "topics": [
     "game-engine",
@@ -4136,7 +4136,7 @@
    "tag": "",
    "lang": "JavaScript",
    "stars": 1,
-   "pushed": "2026-12-30T00:52:58Z",
+   "pushed": "2026-12-30T15:27:16Z",
    "archived": false,
    "topics": [],
    "hasPages": true,
@@ -4242,7 +4242,7 @@
    "tag": "344 remedy portraits",
    "lang": "CSS",
    "stars": 1,
-   "pushed": "2026-12-29T14:29:19Z",
+   "pushed": "2026-12-30T12:13:03Z",
    "archived": false,
    "topics": [
     "education",
@@ -4336,7 +4336,7 @@
    "tag": "",
    "lang": "JavaScript",
    "stars": 1,
-   "pushed": "2026-12-29T13:37:11Z",
+   "pushed": "2026-12-30T07:31:22Z",
    "archived": false,
    "topics": [
     "javascript",
@@ -4837,7 +4837,7 @@
    "tag": "",
    "lang": "JavaScript",
    "stars": 1,
-   "pushed": "2026-12-29T18:07:06Z",
+   "pushed": "2026-12-30T07:12:12Z",
    "archived": false,
    "topics": [
     "case-management",
@@ -4958,7 +4958,7 @@
    "tag": "",
    "lang": "JavaScript",
    "stars": 1,
-   "pushed": "2026-12-29T14:36:22Z",
+   "pushed": "2026-12-30T18:45:00Z",
    "archived": false,
    "topics": [
     "browser",
@@ -5297,7 +5297,7 @@
    "tag": "",
    "lang": "C++",
    "stars": 1,
-   "pushed": "2026-12-21T07:55:51Z",
+   "pushed": "2026-12-30T14:13:24Z",
    "archived": false,
    "topics": [
     "aetheris-family",
@@ -5596,7 +5596,7 @@
    "tag": "",
    "lang": "JavaScript",
    "stars": 1,
-   "pushed": "2026-12-29T17:05:25Z",
+   "pushed": "2026-12-30T17:15:18Z",
    "archived": false,
    "topics": [
     "build",
